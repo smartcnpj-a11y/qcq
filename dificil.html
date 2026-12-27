@@ -252,7 +252,7 @@
         const parsed = JSON.parse(raw);
         if (parsed.solved) state.solved = parsed.solved;
         if (typeof parsed.autoAdvance === 'boolean') state.autoAdvance = parsed.autoAdvance;
-        if (typeof parsed.advanceIdx !== undefined && AUTO_ADVANCE_OPTIONS[parsed.advanceIdx]) {
+        if (parsed.advanceIdx !== undefined && AUTO_ADVANCE_OPTIONS[parsed.advanceIdx]) {
           state.advanceIdx = parsed.advanceIdx;
           autoAdvanceMs = AUTO_ADVANCE_OPTIONS[state.advanceIdx].ms;
         }
@@ -578,7 +578,7 @@
         updateAdvanceBtns();
       });
     });
-    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderSidebar(); });
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderAll(); });
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       cancelAutoAdvance();
       state.solved = {};

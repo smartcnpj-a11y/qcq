@@ -18,12 +18,20 @@ Jogo interativo em HTML/JS para treinar lancamentos contabeis por partidas dobra
 - Reforma tributaria IBS/CBS
 - Operacoes especiais e setores
 
+## Modos de jogo
+
+| Modo | Descricao |
+|---|---|
+| **Facil** (`index.html`) | Pecas coloridas (verde = D, amarelo = C) com valores visiveis nos encaixes |
+| **Dificil** (`dificil.html`) | Pecas sem cor e sem valores — so o nome da conta. Sistema de 3 dicas progressivas |
+
 ## Estrutura de arquivos
 
 | Arquivo | Descricao |
 |---|---|
-| `index.html` | Interface do quebra-cabeca com persistencia local de progresso |
-| `lancamentos.json` | Base estruturada consumida pelo jogo |
+| `index.html` | Modo facil — interface do quebra-cabeca com persistencia local de progresso |
+| `dificil.html` | Modo dificil — sem cores, sem valores, com dicas |
+| `lancamentos.json` | Base estruturada consumida pelos dois modos |
 | `md_to_json.py` | Conversor do Markdown para JSON com verificacao de equilibrio D = C |
 | `.nojekyll` | Evita processamento Jekyll no GitHub Pages |
 
@@ -31,14 +39,15 @@ Jogo interativo em HTML/JS para treinar lancamentos contabeis por partidas dobra
 
 Acesse diretamente pelo GitHub Pages:
 
-**https://smartcnpj-a11y.github.io/qcq/**
+- **Facil:** https://smartcnpj-a11y.github.io/qcq/
+- **Dificil:** https://smartcnpj-a11y.github.io/qcq/dificil.html
 
 Ou clone e abra localmente:
 
 ```bash
 git clone https://github.com/smartcnpj-a11y/qcq.git
 cd qcq
-# abra index.html no navegador
+# abra index.html ou dificil.html no navegador
 ```
 
 ### Converter Markdown para JSON
@@ -52,12 +61,6 @@ O script le `Lancamentos_Contabeis_Completo.md` e gera `lancamentos.json`, verif
 ## Aviso legal e de responsabilidade
 
 Este projeto tem finalidade exclusivamente educacional e de estudo. Os lancamentos, contas sugeridas, aliquotas ilustrativas e notas normativas nao substituem a orientacao de um contador habilitado, parecer juridico ou a analise da legislacao vigente e do plano de contas de cada entidade.
-
-## Protecoes do repositorio
-
-- **Branch protection / rulesets:** confirme em Settings > Rules (ou Branches) se nao ha regras liberando merge automatico.
-- **GitHub Actions:** evite rodar workflows que facam deploy automatico de PRs de forks sem revisao.
-- **Dados do jogo:** como o `lancamentos.json` fica no repositorio, qualquer lancamento aprovado em PR passa a ser publico — mantenha a regra de usar apenas casos genericos e sem dados de clientes.
 
 ## Contribuicoes
 

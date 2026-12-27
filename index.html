@@ -143,7 +143,7 @@
           </div>
           <div class="flex items-center gap-2">
             <span id="autoAdvanceBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Avançando em 1.1s... (clique para pausar)
+              Avançando... (clique para pausar)
             </span>
             <button id="prevBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">← Anterior</button>
             <button id="nextBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Próximo →</button>
@@ -249,7 +249,7 @@
         const parsed = JSON.parse(raw);
         if (parsed.solved) state.solved = parsed.solved;
         if (typeof parsed.autoAdvance === 'boolean') state.autoAdvance = parsed.autoAdvance;
-        if (typeof parsed.advanceIdx !== undefined && AUTO_ADVANCE_OPTIONS[parsed.advanceIdx]) {
+        if (parsed.advanceIdx !== undefined && AUTO_ADVANCE_OPTIONS[parsed.advanceIdx]) {
           state.advanceIdx = parsed.advanceIdx;
           autoAdvanceMs = AUTO_ADVANCE_OPTIONS[state.advanceIdx].ms;
         }
@@ -591,7 +591,7 @@
         updateAdvanceBtns();
       });
     });
-    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderSidebar(); });
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderAll(); });
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       cancelAutoAdvance();
       state.solved = {};
