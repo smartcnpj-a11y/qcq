@@ -1,0 +1,843 @@
+[
+  {
+    "id": "AUD-01",
+    "area": "Conciliação Bancária",
+    "title": "Saída bancária sem identificação",
+    "scenario": "Extrato registra Pix de R$ 1.500,00 sem comprovante. No fechamento, alguém lançou direto em Antecipação de Lucros.",
+    "options": [
+      "Manter em Antecipação de Lucros até o fim do ano",
+      "Reclassificar para Débitos a Identificar (transitória) e exigir confirmação do sócio",
+      "Lançar como Despesa de Brindes dedutível"
+    ],
+    "correct": 1,
+    "remedy_entries": [
+      { "side": "D", "account": "Débitos a Identificar (transitória) [AC]", "amount": 1500.00 },
+      { "side": "C", "account": "Antecipação de Lucros a Sócios [AC]", "amount": 1500.00 }
+    ],
+    "explanation": "Sem confirmação documental, presumir distribuição de lucro distorce o PL e oculta possíveis tributos, tarifas ou mútuos. A conta transitória força o saneamento antes do encerramento.",
+    "basis": "ITG 2000 (R1); Lei 9.430/1996 art. 42"
+  },
+  {
+    "id": "AUD-02",
+    "area": "Comércio e Estoque",
+    "title": "Duplicidade em entrega futura",
+    "scenario": "A nota de faturamento antecipado e a nota de remessa/entrega foram lançadas ambas contra Fornecedores, inflando o passivo.",
+    "options": [
+      "Baixar Fornecedores contra Receita Eventual",
+      "Estornar o passivo duplicado e vincular a entrega a Adiantamento a Fornecedores",
+      "Ignorar porque o estoque bate no inventário"
+    ],
+    "correct": 1,
+    "remedy_entries": [
+      { "side": "D", "account": "Fornecedores [PC]", "amount": 10000.00 },
+      { "side": "C", "account": "Adiantamento a Fornecedores [AC]", "amount": 10000.00 }
+    ],
+    "explanation": "Controlar a entrega futura por Fornecedores duplica obrigações. O saldo da operação deve transitar por Adiantamento a Fornecedores até a efetiva transferência de controle.",
+    "basis": "CPC 47; Convênio s/nº de 1970"
+  },
+  {
+    "id": "AUD-03",
+    "area": "Folha e Provisões",
+    "title": "Rescisão duplicando provisão de férias",
+    "scenario": "Na rescisão, férias proporcionais/vencidas de R$ 4.000,00 já provisionadas foram debitadas novamente em despesa salarial.",
+    "options": [
+      "Debitar Férias a Pagar [PC] e creditar a despesa em duplicidade",
+      "Manter assim e compensar no 13º salário",
+      "Lançar em Ajustes de Exercícios Anteriores [PL]"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Férias a Pagar [PC]", "amount": 4000.00 },
+      { "side": "C", "account": "Férias e 1/3 [DES]", "amount": 4000.00 }
+    ],
+    "explanation": "Se a provisão mensal já reconheceu a obrigação, a rescisão deve baixar o passivo (Férias a Pagar) e levar ao resultado apenas eventual diferença.",
+    "basis": "CPC 25; CLT art. 129 a 153 e 477"
+  },
+  {
+    "id": "AUD-04",
+    "area": "Financeiro",
+    "title": "Parcela de empréstimo inteira em despesa",
+    "scenario": "Parcela SAC de R$ 4.633,33 (R$ 3.333,33 principal + R$ 1.300,00 juros) foi lançada integralmente em Juros sobre Empréstimos.",
+    "options": [
+      "Reclassificar o principal para Empréstimos Bancários (CP) [PC]",
+      "Reclassificar os juros para Imobilizado [ANC]",
+      "Não mexer porque o caixa saiu certo"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Empréstimos Bancários (CP) [PC]", "amount": 3333.33 },
+      { "side": "C", "account": "Juros sobre Empréstimos [DES]", "amount": 3333.33 }
+    ],
+    "explanation": "Amortização de principal reduz passivo; apenas os encargos financeiros afetam o resultado.",
+    "basis": "CPC 48; NBC TG 26"
+  },
+  {
+    "id": "AUD-05",
+    "area": "Reforma Tributária 2026–2027",
+    "title": "IBS/CBS em teste dentro da receita bruta",
+    "scenario": "Nota em teste de IBS/CBS foi contabilizada elevando Receita Bruta e Deduções no mesmo lançamento.",
+    "options": [
+      "Segregar fora da receita bruta (ou controle extracontábil conforme política)",
+      "Tratar como ICMS próprio na apuração estadual",
+      "Lançar como desconto financeiro concedido"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Receita de Vendas / Serviços [REC]", "amount": 2000.00 },
+      { "side": "C", "account": "CBS a Recolher [PC]", "amount": 1700.00 },
+      { "side": "C", "account": "IBS a Recolher [PC]", "amount": 300.00 }
+    ],
+    "explanation": "IBS e CBS não compõem receita bruta nem dedução clássica; a política contábil (reconhecimento com dispensa ou controle extracontábil) deve ser documentada.",
+    "basis": "OT CFC 01/2026; LC 214/2025"
+  },
+  {
+    "id": "AUD-06",
+    "area": "Societário e PL",
+    "title": "Lucros acima de R$ 50 mil/mês sem retenção",
+    "scenario": "Pagamento de R$ 80.000,00 a sócio PF no mês (lucros pós-regra nova) saiu integralmente do banco sem IRRF.",
+    "options": [
+      "Apurar e reter IRRF sobre o total pago no mês conforme regra vigente",
+      "Lançar a diferença como Estoque de Mercadorias",
+      "Compensar com saldo de CIAP"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Lucros a Distribuir / Dividendos a Pagar [PC]", "amount": 8000.00 },
+      { "side": "C", "account": "IRRF sobre Lucros e Dividendos a Recolher [PC]", "amount": 8000.00 }
+    ],
+    "explanation": "Quando aplicável o IRRF sobre lucros/dividendos pagos a PF, a segregação de lucros anteriores elegíveis e o registro do passivo fiscal evitam omissão de retenção.",
+    "basis": "Lei 15.270/2025; Orientações RFB"
+  },
+  {
+    "id": "AUD-07",
+    "area": "Imobilizado",
+    "title": "Depreciação com taxa fiscal em vez de vida útil econômica",
+    "scenario": "Veículo de R$ 120.000,00 depreciado a 20% a.a. (taxa fiscal RFB), mas a vida útil estimada é de 8 anos. Após 5 anos o valor contábil é zero, embora o bem esteja em uso.",
+    "options": [
+      "Revisar a vida útil e ajustar a taxa de depreciação para 12,5% a.a. (8 anos), registrando a diferença como mudança de estimativa prospectiva",
+      "Manter a taxa fiscal de 20% porque a RFB permite",
+      "Reverter toda a depreciação acumulada contra Receita"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Depreciação Acumulada — Veículos [ANC]", "amount": 15000.00 },
+      { "side": "C", "account": "Despesa de Depreciação [DES]", "amount": 15000.00 }
+    ],
+    "explanation": "O CPC 27 exige depreciação pela vida útil econômica, não pela taxa fiscal. A diferença entre ambas gera efeito no resultado. A revisão é mudança de estimativa (CPC 23) com efeito prospectivo.",
+    "basis": "CPC 27, itens 50 a 62; CPC 23 (NBC TG 23), itens 34 a 38"
+  },
+  {
+    "id": "AUD-08",
+    "area": "Imobilizado",
+    "title": "Benfeitoria em imóvel de terceiro lançada como despesa",
+    "scenario": "Reforma de R$ 45.000,00 em imóvel alugado (duração do contrato: 5 anos) foi lançada integralmente em Despesa de Manutenção no mês.",
+    "options": [
+      "Ativar como Benfeitoria em Imóvel de Terceiro [ANC] e amortizar pelo prazo restante do contrato",
+      "Manter como despesa porque o imóvel não é próprio",
+      "Lançar como Estoque de Materiais [AC]"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Benfeitoria em Imóvel de Terceiro [ANC]", "amount": 45000.00 },
+      { "side": "C", "account": "Despesa de Manutenção e Reformas [DES]", "amount": 45000.00 }
+    ],
+    "explanation": "Benfeitorias que geram benefícios futuros devem ser ativadas e amortizadas pelo menor entre a vida útil da benfeitoria e o prazo restante do contrato (incluindo renovação provável).",
+    "basis": "CPC 27, item 16; ITG 2000 (R1); RIR/2018, art. 365"
+  },
+  {
+    "id": "AUD-09",
+    "area": "Imobilizado",
+    "title": "Baixa de ativo sem valor residual",
+    "scenario": "Máquina vendida por R$ 8.000,00; custo original R$ 50.000,00; depreciação acumulada R$ 42.000,00 (residual contábil R$ 8.000,00). A venda foi lançada como Receita sem baixar o custo e a depreciação.",
+    "options": [
+      "Baixar o custo e a depreciação acumulada e reconhecer o ganho ou perda na venda",
+      "Manter a Receita e zerar a depreciação apenas no fim do exercício",
+      "Transferir o bem para Estoque antes de baixar"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Depreciação Acumulada — Máquinas [ANC]", "amount": 42000.00 },
+      { "side": "D", "account": "Bancos Conta Movimento [AC]", "amount": 8000.00 },
+      { "side": "C", "account": "Máquinas e Equipamentos [ANC]", "amount": 50000.00 }
+    ],
+    "explanation": "Na alienação, baixam-se simultaneamente o custo e a depreciação acumulada. O valor recebido menos o residual contábil é ganho ou perda de capital.",
+    "basis": "CPC 27, itens 67 a 72; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-10",
+    "area": "Intangível",
+    "title": "Software de uso interno lançado integralmente como despesa",
+    "scenario": "Licença perpétua de software ERP de R$ 36.000,00 com vida útil estimada de 5 anos foi lançada integralmente como Despesa de Informática.",
+    "options": [
+      "Ativar como Intangível [ANC] e amortizar em 5 anos",
+      "Manter como despesa porque software não é bem tangível",
+      "Lançar em Despesas Antecipadas [AC]"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Software — Intangível [ANC]", "amount": 36000.00 },
+      { "side": "C", "account": "Despesa de Informática [DES]", "amount": 36000.00 }
+    ],
+    "explanation": "Licença perpétua de software com vida útil definida atende aos critérios de reconhecimento do CPC 04: identificável, controlado e gera benefícios futuros. Amortizar pela vida útil.",
+    "basis": "CPC 04 (R1), itens 18 e 97; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-11",
+    "area": "Intangível",
+    "title": "Goodwill de aquisição amortizado contabilmente",
+    "scenario": "Ágio por expectativa de rentabilidade futura (goodwill) de R$ 200.000,00 está sendo amortizado linearmente em 60 meses na contabilidade societária.",
+    "options": [
+      "Cessar a amortização contábil e submeter a teste de impairment anual",
+      "Manter a amortização porque o RIR permite",
+      "Reverter o goodwill contra Receita"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Amortização Acumulada — Goodwill [ANC]", "amount": 40000.00 },
+      { "side": "C", "account": "Despesa de Amortização [DES]", "amount": 40000.00 }
+    ],
+    "explanation": "Pelo CPC 01 e CPC 15, o goodwill não é amortizado contabilmente — deve ser submetido a teste de recuperabilidade (impairment) no mínimo anualmente. A amortização fiscal (RIR art. 426) é controlada no LALUR/LACS.",
+    "basis": "CPC 15 (R1), item 80; CPC 01 (R1), itens 10 e 80 a 99; RIR/2018, art. 426"
+  },
+  {
+    "id": "AUD-12",
+    "area": "Investimentos",
+    "title": "Coligada avaliada pelo custo em vez de equivalência patrimonial",
+    "scenario": "Participação de 30% em coligada (R$ 300.000,00) permanece registrada pelo custo de aquisição há 3 anos, sem aplicar MEP. O PL da coligada cresceu R$ 150.000,00 no período.",
+    "options": [
+      "Aplicar a equivalência patrimonial: reconhecer R$ 45.000,00 (30% × R$ 150.000,00) em Receita de Equivalência Patrimonial",
+      "Manter pelo custo porque a coligada não distribui dividendos",
+      "Lançar os dividendos futuros como Receita Financeira"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Investimentos em Coligadas [ANC]", "amount": 45000.00 },
+      { "side": "C", "account": "Receita de Equivalência Patrimonial [REC]", "amount": 45000.00 }
+    ],
+    "explanation": "Investimentos em coligadas e controladas devem ser avaliados pelo MEP (CPC 18). O resultado da equivalência patrimonial é reconhecido no resultado do investidor.",
+    "basis": "CPC 18 (R2), itens 10 e 16; Lei 6.404/1976, art. 248"
+  },
+  {
+    "id": "AUD-13",
+    "area": "Provisões e Contingências",
+    "title": "Contingência trabalhista provável sem provisão",
+    "scenario": "A empresa tem 5 reclamações trabalhistas avaliadas pelo jurídico como perda provável no total de R$ 85.000,00, mas nenhuma provisão foi constituída.",
+    "options": [
+      "Constituir provisão para contingências trabalhistas pelo valor estimado",
+      "Apenas divulgar em nota explicativa sem provisionar",
+      "Aguardar o trânsito em julgado para registrar"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Provisão para Contingências Trabalhistas [DES]", "amount": 85000.00 },
+      { "side": "C", "account": "Provisão para Contingências Trabalhistas [PC]", "amount": 85000.00 }
+    ],
+    "explanation": "O CPC 25 exige provisão quando há obrigação presente, probabilidade de saída de recursos e estimativa confiável. Perda provável deve ser provisionada; perda possível, divulgada em nota; perda remota, nenhum dos dois.",
+    "basis": "CPC 25, itens 14, 23 e 86"
+  },
+  {
+    "id": "AUD-14",
+    "area": "Provisões e Contingências",
+    "title": "PCLD calculada sobre o total de duplicatas",
+    "scenario": "A entidade constituiu PCLD de 3% sobre o total de Clientes a Receber (R$ 500.000,00), incluindo títulos dentro do prazo e sem histórico de inadimplência.",
+    "options": [
+      "Recalcular a PCLD com base na análise individual dos títulos vencidos e no histórico de perdas",
+      "Manter os 3% porque é a média do setor",
+      "Eliminar toda a PCLD porque nenhum título está protestado"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "PCLD [AC]", "amount": 7500.00 },
+      { "side": "C", "account": "Despesa com PCLD [DES]", "amount": 7500.00 }
+    ],
+    "explanation": "O CPC 48 exige estimativa de perda esperada com base em informações razoáveis (aging, histórico, conjuntura). Percentual fixo sobre o total sem análise individual superestima ou subestima a perda.",
+    "basis": "CPC 48, itens 5.5.1 a 5.5.20; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-15",
+    "area": "Receitas",
+    "title": "Receita reconhecida antes da transferência de controle",
+    "scenario": "Venda de R$ 60.000,00 registrada na emissão da nota fiscal, mas a mercadoria só foi entregue 20 dias depois. No período, o risco ainda era do vendedor.",
+    "options": [
+      "Diferir a receita até a entrega efetiva (transferência de controle) e registrar como Adiantamento de Clientes",
+      "Manter a receita porque a nota fiscal já foi emitida",
+      "Registrar metade como receita e metade como provisão"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Receita de Vendas [REC]", "amount": 60000.00 },
+      { "side": "C", "account": "Adiantamento de Clientes [PC]", "amount": 60000.00 }
+    ],
+    "explanation": "O CPC 47 exige que a receita seja reconhecida quando o controle do bem é transferido ao cliente, não na emissão do documento fiscal.",
+    "basis": "CPC 47, itens 31 a 38"
+  },
+  {
+    "id": "AUD-16",
+    "area": "Receitas",
+    "title": "Contrato de longo prazo sem POC",
+    "scenario": "Contrato de construção de 24 meses (R$ 2.000.000,00) está com 40% concluído, mas toda a receita será reconhecida apenas na entrega final.",
+    "options": [
+      "Reconhecer receita proporcionalmente ao percentual de conclusão (POC) conforme CPC 47",
+      "Manter o reconhecimento na entrega porque a nota será emitida no final",
+      "Lançar 50% como receita e 50% como provisão"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Clientes — Contratos em Andamento [AC]", "amount": 800000.00 },
+      { "side": "C", "account": "Receita de Serviços [REC]", "amount": 800000.00 }
+    ],
+    "explanation": "Para obrigações de desempenho satisfeitas ao longo do tempo, o CPC 47 exige reconhecimento proporcional ao andamento. O POC de 40% gera receita de R$ 800.000,00.",
+    "basis": "CPC 47, itens 35 a 37 e B14 a B19"
+  },
+  {
+    "id": "AUD-17",
+    "area": "Despesas Antecipadas",
+    "title": "Seguro anual lançado integralmente como despesa",
+    "scenario": "Apólice de seguro de R$ 24.000,00 (12 meses) foi lançada integralmente em Despesa de Seguros no mês de contratação.",
+    "options": [
+      "Ativar como Despesa Antecipada [AC] e apropriar 1/12 por mês ao resultado",
+      "Manter como despesa porque o pagamento já foi feito",
+      "Lançar como Provisão para Sinistros [PC]"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Seguros a Apropriar [AC]", "amount": 22000.00 },
+      { "side": "C", "account": "Despesa de Seguros [DES]", "amount": 22000.00 }
+    ],
+    "explanation": "Pelo regime de competência, despesas pagas antecipadamente que beneficiam períodos futuros devem ser ativadas e apropriadas mês a mês.",
+    "basis": "CPC 00 (R2), itens 4.9 e 4.69; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-18",
+    "area": "Arrendamento",
+    "title": "Aluguel operacional sem reconhecimento do direito de uso (IFRS 16)",
+    "scenario": "Contrato de aluguel de R$ 10.000,00/mês por 36 meses. A entidade (CPC completo) lança apenas a despesa mensal, sem reconhecer o ativo de direito de uso e o passivo de arrendamento.",
+    "options": [
+      "Reconhecer Ativo de Direito de Uso [ANC] e Passivo de Arrendamento [PC/PNC] pelo valor presente dos pagamentos",
+      "Manter como despesa mensal porque é aluguel, não leasing",
+      "Lançar os 36 meses antecipados como Despesa Antecipada"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Ativo de Direito de Uso [ANC]", "amount": 330000.00 },
+      { "side": "C", "account": "Passivo de Arrendamento (CP) [PC]", "amount": 110000.00 },
+      { "side": "C", "account": "Passivo de Arrendamento (LP) [PNC]", "amount": 220000.00 }
+    ],
+    "explanation": "O CPC 06 (R2) exige que o arrendatário (CPC completo) reconheça ativo de direito de uso e passivo de arrendamento para todos os arrendamentos acima de 12 meses e que não sejam de baixo valor.",
+    "basis": "CPC 06 (R2), itens 22 a 28; NBC TG 06 (R3)"
+  },
+  {
+    "id": "AUD-19",
+    "area": "Tributos Diferidos",
+    "title": "IRPJ/CSLL diferido não reconhecido sobre prejuízo fiscal",
+    "scenario": "A empresa tem prejuízo fiscal acumulado de R$ 400.000,00 e histórico de lucros, mas não reconheceu IRPJ/CSLL diferido ativo.",
+    "options": [
+      "Reconhecer Tributo Diferido Ativo pelo valor do benefício fiscal futuro provável (R$ 400.000,00 × 34%)",
+      "Não reconhecer porque o prejuízo pode não ser compensado",
+      "Lançar como Receita Financeira"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "IRPJ/CSLL Diferido Ativo [ANC]", "amount": 136000.00 },
+      { "side": "C", "account": "Benefício com IRPJ/CSLL Diferido [DES]", "amount": 136000.00 }
+    ],
+    "explanation": "O CPC 32 exige reconhecimento de ativo fiscal diferido quando for provável que lucros tributáveis futuros estarão disponíveis para compensação, limitados a 30% do lucro real por período.",
+    "basis": "CPC 32, itens 24 e 34 a 36; RIR/2018, art. 580"
+  },
+  {
+    "id": "AUD-20",
+    "area": "Tributos — PIS/COFINS",
+    "title": "Crédito de PIS/COFINS sobre insumo sem vínculo com a atividade",
+    "scenario": "A empresa (lucro real) creditou PIS e COFINS sobre despesas com brindes e presentes distribuídos a clientes (R$ 15.000,00).",
+    "options": [
+      "Estornar os créditos indevidos de PIS (R$ 247,50) e COFINS (R$ 1.140,00)",
+      "Manter os créditos porque houve nota fiscal",
+      "Reclassificar como crédito de ICMS"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa de PIS [DED]", "amount": 247.50 },
+      { "side": "D", "account": "Despesa de COFINS [DED]", "amount": 1140.00 },
+      { "side": "C", "account": "PIS a Recuperar [AC]", "amount": 247.50 },
+      { "side": "C", "account": "COFINS a Recuperar [AC]", "amount": 1140.00 }
+    ],
+    "explanation": "Brindes e presentes não se enquadram como insumo (essencialidade ou relevância) conforme o conceito intermediário fixado pelo STJ no Tema 779/REsp 1.221.170. Crédito indevido gera auto de infração com multa de 75%.",
+    "basis": "Leis 10.637/2002 e 10.833/2003, art. 3º; STJ Tema 779"
+  },
+  {
+    "id": "AUD-21",
+    "area": "Tributos — ICMS-ST",
+    "title": "ICMS-ST incluído no custo do estoque sem controle",
+    "scenario": "O ICMS-ST pago na entrada (R$ 3.200,00) foi lançado integralmente no custo do estoque, sem controle separado para recuperação na revenda interestadual.",
+    "options": [
+      "Segregar o ICMS-ST em conta própria de ativo (ICMS-ST a Recuperar) e controlar por item/operação",
+      "Manter no custo porque é mais simples",
+      "Lançar como Despesa Tributária direto no resultado"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "ICMS-ST a Recuperar [AC]", "amount": 3200.00 },
+      { "side": "C", "account": "Estoque de Mercadorias [AC]", "amount": 3200.00 }
+    ],
+    "explanation": "Quando há direito de ressarcimento (venda interestadual, devolução, desfazimento), o ICMS-ST deve ser controlado em conta de ativo. Sem controle, o crédito se perde e o custo fica distorcido.",
+    "basis": "RICMS do estado; Convênio ICMS 142/2018; CPC 16, item 11"
+  },
+  {
+    "id": "AUD-22",
+    "area": "Partes Relacionadas",
+    "title": "Mútuo entre empresas do grupo sem taxa de juros",
+    "scenario": "Empréstimo de R$ 500.000,00 entre controladora e controlada registrado sem taxa de juros e sem prazo definido.",
+    "options": [
+      "Registrar juros a valor de mercado (ajuste a valor presente) e divulgar a operação em nota explicativa",
+      "Manter sem juros porque é entre empresas do mesmo grupo",
+      "Lançar como aporte de capital na controlada"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Mútuo a Receber — Partes Relacionadas [ANC]", "amount": 42500.00 },
+      { "side": "C", "account": "Receita de Juros sobre Mútuo [REC]", "amount": 42500.00 }
+    ],
+    "explanation": "Operações com partes relacionadas devem observar condições de mercado (arm's length). A RFB exige juros mínimos e a ausência gera risco de ajuste fiscal. O CPC 05 exige divulgação completa.",
+    "basis": "CPC 05 (R1); CPC 12; Lei 9.430/1996, arts. 18 a 24-B; IN RFB 1.312/2012"
+  },
+  {
+    "id": "AUD-23",
+    "area": "Folha e Provisões",
+    "title": "Provisão de férias sem o 1/3 constitucional",
+    "scenario": "A provisão mensal de férias foi calculada apenas sobre o salário base (R$ 5.000,00/12 = R$ 416,67), sem incluir o 1/3 constitucional nem os encargos (INSS patronal e FGTS).",
+    "options": [
+      "Incluir o 1/3 constitucional e os encargos patronais na provisão mensal",
+      "Manter sem o 1/3 porque ele só é pago no gozo das férias",
+      "Registrar o 1/3 apenas como nota explicativa"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Férias [DES]", "amount": 138.89 },
+      { "side": "D", "account": "Despesa com Encargos Sociais sobre Férias [DES]", "amount": 155.56 },
+      { "side": "C", "account": "Férias a Pagar [PC]", "amount": 138.89 },
+      { "side": "C", "account": "Encargos Sociais sobre Férias a Pagar [PC]", "amount": 155.56 }
+    ],
+    "explanation": "A provisão mensal de férias pelo regime de competência deve incluir o 1/3 constitucional (CF art. 7º, XVII) e os encargos patronais (INSS 20% + RAT + FGTS 8%). Provisionar sem esses componentes subestima o passivo.",
+    "basis": "CPC 25; CF/88 art. 7º, XVII; CLT art. 129 a 153"
+  },
+  {
+    "id": "AUD-24",
+    "area": "Folha e Encargos",
+    "title": "INSS patronal sobre 13º reconhecido só no pagamento (regime de caixa)",
+    "scenario": "O INSS patronal sobre 13º salário (R$ 2.000,00 de salário × 20% = R$ 400,00/ano) foi registrado integralmente em dezembro, quando da 2ª parcela, sem provisão mensal.",
+    "options": [
+      "Apropriar a provisão do INSS patronal sobre 13º em 1/12 avos por mês (competência)",
+      "Manter o reconhecimento em dezembro porque a DCTFWeb anual vence em 20/12",
+      "Lançar como Despesa Antecipada em janeiro"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Encargos Sociais sobre 13º [DES]", "amount": 33.33 },
+      { "side": "C", "account": "Encargos Sociais sobre 13º a Pagar [PC]", "amount": 33.33 }
+    ],
+    "explanation": "O INSS patronal sobre 13º deve ser provisionado mensalmente (1/12 por mês) pelo regime de competência, acompanhando a provisão do próprio 13º. Concentrar em dezembro distorce o resultado mensal.",
+    "basis": "CPC 25; IN RFB 2.110/2022, art. 27; NBC TG 26"
+  },
+  {
+    "id": "AUD-25",
+    "area": "Folha e Encargos",
+    "title": "FGTS recolhido sobre férias indenizadas na rescisão",
+    "scenario": "Na rescisão sem justa causa, o FGTS de 8% foi calculado e recolhido sobre férias proporcionais e vencidas indenizadas (R$ 6.000,00), gerando R$ 480,00 de FGTS indevido.",
+    "options": [
+      "Estornar o FGTS sobre férias indenizadas (R$ 480,00) — não há incidência",
+      "Manter porque férias sempre têm FGTS",
+      "Compensar no FGTS do mês seguinte sem ajustar a folha"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "FGTS a Recolher [PC]", "amount": 480.00 },
+      { "side": "C", "account": "Despesa com FGTS [DES]", "amount": 480.00 }
+    ],
+    "explanation": "Férias indenizadas (proporcionais e vencidas na rescisão) não sofrem incidência de FGTS nem INSS. Apenas férias gozadas têm incidência. Recolhimento indevido deve ser estornado e restituído.",
+    "basis": "SD Cosit 1/2009; IN RFB 2.110/2022, art. 34, III"
+  },
+  {
+    "id": "AUD-26",
+    "area": "Folha e Encargos",
+    "title": "Pró-labore sem INSS patronal",
+    "scenario": "Pró-labore de R$ 10.000,00 foi pago ao sócio-administrador. O INSS do segurado (11%) foi retido, mas a empresa não reconheceu o INSS patronal de 20% (R$ 2.000,00).",
+    "options": [
+      "Registrar o INSS patronal de 20% sobre o pró-labore como encargo da empresa",
+      "Não registrar porque pró-labore não é salário CLT",
+      "Lançar como Despesa Financeira"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com INSS Patronal sobre Pró-labore [DES]", "amount": 2000.00 },
+      { "side": "C", "account": "INSS a Recolher [PC]", "amount": 2000.00 }
+    ],
+    "explanation": "O INSS patronal de 20% incide sobre a remuneração paga ao contribuinte individual (sócio/administrador) que presta serviços à empresa, independentemente de vínculo CLT.",
+    "basis": "Lei 8.212/1991, art. 22, III; IN RFB 2.110/2022"
+  },
+  {
+    "id": "AUD-27",
+    "area": "Folha e Encargos",
+    "title": "Desconto de vale-transporte acima de 6%",
+    "scenario": "Empregado com salário de R$ 3.000,00 teve R$ 300,00 descontados a título de vale-transporte (10% do salário), quando o limite legal é 6% (R$ 180,00).",
+    "options": [
+      "Corrigir o desconto para 6% do salário base (R$ 180,00) e restituir a diferença de R$ 120,00",
+      "Manter os 10% porque o custo real do transporte é maior",
+      "Lançar os R$ 120,00 excedentes como Adiantamento"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Vale-Transporte [DES]", "amount": 120.00 },
+      { "side": "C", "account": "Salários a Pagar [PC]", "amount": 120.00 }
+    ],
+    "explanation": "O desconto do empregado pelo vale-transporte é limitado a 6% do salário base. Descontar acima configura desconto ilícito e pode gerar reclamação trabalhista.",
+    "basis": "Lei 7.418/1985, art. 4º, parágrafo único; Decreto 10.854/2021, arts. 158 e 159"
+  },
+  {
+    "id": "AUD-28",
+    "area": "Folha e Provisões",
+    "title": "Horas extras habituais sem reflexo na provisão de férias e 13º",
+    "scenario": "Empregado com horas extras habituais de R$ 800,00/mês. A provisão mensal de férias e 13º foi calculada apenas sobre o salário base, sem a média das horas extras.",
+    "options": [
+      "Incluir a média das horas extras habituais na base de cálculo das provisões de férias e 13º",
+      "Manter sem as horas extras porque são variáveis",
+      "Registrar as horas extras apenas na folha de dezembro"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Férias [DES]", "amount": 88.89 },
+      { "side": "D", "account": "Despesa com 13º Salário [DES]", "amount": 66.67 },
+      { "side": "C", "account": "Férias a Pagar [PC]", "amount": 88.89 },
+      { "side": "C", "account": "13º Salário a Pagar [PC]", "amount": 66.67 }
+    ],
+    "explanation": "Horas extras habituais integram a remuneração para cálculo de férias (Súmula TST 151), 13º (Súmula TST 45) e DSR (Súmula TST 172). A provisão deve refletir a média atualizada.",
+    "basis": "CLT art. 142; Súmulas TST 45, 151 e 172; CPC 25"
+  },
+  {
+    "id": "AUD-29",
+    "area": "Folha e Rescisão",
+    "title": "Multa de 40% do FGTS não provisionada na rescisão sem justa causa",
+    "scenario": "Na dispensa sem justa causa, a multa de 40% sobre o saldo do FGTS (R$ 32.000,00 × 40% = R$ 12.800,00) foi paga mas não contabilizada como despesa/passivo.",
+    "options": [
+      "Registrar a multa como despesa e obrigação a pagar no momento da rescisão",
+      "Não registrar porque o depósito vai direto para a conta do FGTS",
+      "Lançar como Despesa Financeira"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Multa Rescisória FGTS [DES]", "amount": 12800.00 },
+      { "side": "C", "account": "FGTS — Multa Rescisória a Recolher [PC]", "amount": 12800.00 }
+    ],
+    "explanation": "A multa de 40% sobre o FGTS na dispensa sem justa causa é encargo da empresa e deve ser reconhecida como despesa e passivo na competência da rescisão.",
+    "basis": "CF/88, art. 7º, I; Lei 8.036/1990, art. 18; CLT art. 477"
+  },
+  {
+    "id": "AUD-30",
+    "area": "Folha e Encargos",
+    "title": "Adiantamento salarial sem compensação na folha",
+    "scenario": "Adiantamento de R$ 2.000,00 pago ao empregado no dia 20 não foi descontado na folha do mês. O saldo ficou em aberto na conta de Adiantamento de Salário [AC].",
+    "options": [
+      "Compensar o adiantamento no fechamento da folha, debitando Salários a Pagar e creditando Adiantamento",
+      "Deixar o saldo até o empregado devolver em espécie",
+      "Baixar contra Despesa com Salários"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Salários a Pagar [PC]", "amount": 2000.00 },
+      { "side": "C", "account": "Adiantamento de Salário [AC]", "amount": 2000.00 }
+    ],
+    "explanation": "O adiantamento de salário deve ser compensado no fechamento da folha do mesmo mês. Saldo não compensado infla o ativo e pode configurar omissão de receita se não regularizado.",
+    "basis": "CLT art. 462; RIR/2018, art. 678; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-31",
+    "area": "Folha e Encargos",
+    "title": "13º salário — 1ª parcela com retenção indevida de INSS",
+    "scenario": "Na 1ª parcela do 13º (R$ 2.500,00 pagos em novembro), o sistema reteve INSS do empregado de R$ 183,13 e IRRF. A legislação prevê que INSS e IRRF incidem apenas na 2ª parcela.",
+    "options": [
+      "Estornar o INSS e o IRRF retidos na 1ª parcela, aplicando-os somente na 2ª parcela sobre o valor integral",
+      "Manter porque o valor será abatido na 2ª parcela",
+      "Compensar com o INSS da folha mensal de novembro"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "INSS a Recolher [PC]", "amount": 183.13 },
+      { "side": "D", "account": "IRRF a Recolher [PC]", "amount": 46.75 },
+      { "side": "C", "account": "Salários a Pagar [PC]", "amount": 229.88 }
+    ],
+    "explanation": "O INSS e o IRRF do 13º salário incidem somente na 2ª parcela, sobre o valor integral (1ª + 2ª). A 1ª parcela tem apenas incidência de FGTS. Reter antecipadamente distorce a obrigação e o líquido do empregado.",
+    "basis": "Lei 4.749/1965; Decreto 10.854/2021, arts. 76 a 79; IN RFB 2.110/2022"
+  },
+  {
+    "id": "AUD-32",
+    "area": "Folha e Provisões",
+    "title": "Rescisão sem baixa da provisão de 13º salário",
+    "scenario": "Empregado foi demitido em agosto. O 13º proporcional rescisório (8/12) foi debitado integralmente em Despesa com 13º, mas a provisão mensal acumulada (7/12 = R$ 2.916,67) não foi baixada.",
+    "options": [
+      "Baixar a provisão acumulada (7/12) contra a despesa e levar ao resultado apenas a diferença do mês da rescisão",
+      "Manter a provisão em aberto até dezembro",
+      "Reverter a provisão contra Receitas Eventuais"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "13º Salário a Pagar [PC]", "amount": 2916.67 },
+      { "side": "C", "account": "Despesa com 13º Salário [DES]", "amount": 2916.67 }
+    ],
+    "explanation": "Na rescisão, a provisão de 13º acumulada deve ser baixada (D — 13º a Pagar / C — Despesa) e apenas a diferença entre o valor rescisório e o já provisionado vai para o resultado.",
+    "basis": "CPC 25; Lei 4.090/1962; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-33",
+    "area": "Imobilizado",
+    "title": "Gasto com reparo lançado como melhoria no imobilizado",
+    "scenario": "Troca de pneus e revisão geral de R$ 8.000,00 em veículo da frota foi capitalizada como melhoria, aumentando o valor do imobilizado.",
+    "options": [
+      "Reclassificar como Despesa de Manutenção — gastos de reparo e manutenção não aumentam a vida útil nem a capacidade do ativo",
+      "Manter como melhoria porque aumenta a segurança do veículo",
+      "Transferir para Estoque de Peças"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa de Manutenção de Veículos [DES]", "amount": 8000.00 },
+      { "side": "C", "account": "Veículos — Melhorias [ANC]", "amount": 8000.00 }
+    ],
+    "explanation": "O CPC 27 distingue manutenção (despesa) de melhoria (capitalização). Pneus e revisão periódica são custos de manutenção do dia a dia, não aumentam a vida útil nem a capacidade produtiva do ativo.",
+    "basis": "CPC 27, itens 12 e 14; RIR/2018, art. 346"
+  },
+  {
+    "id": "AUD-34",
+    "area": "Tributos Diferidos",
+    "title": "Despesa de depreciação acelerada sem controle de diferença temporária",
+    "scenario": "A empresa usa depreciação acelerada incentivada (fiscal) em 50% do prazo normal, mas não reconheceu a diferença temporária tributável nem o passivo de IRPJ/CSLL diferido.",
+    "options": [
+      "Reconhecer o passivo fiscal diferido sobre a diferença temporária entre depreciação contábil e fiscal",
+      "Não reconhecer porque a depreciação acelerada é permitida por lei",
+      "Estornar toda a depreciação acelerada na contabilidade"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com IRPJ/CSLL Diferido [DES]", "amount": 34000.00 },
+      { "side": "C", "account": "IRPJ/CSLL Diferido Passivo [PNC]", "amount": 34000.00 }
+    ],
+    "explanation": "Quando a depreciação fiscal excede a contábil, surge uma diferença temporária tributável que gera passivo fiscal diferido. O controle é feito no LALUR/LACS (Parte B) e contabilmente pelo CPC 32.",
+    "basis": "CPC 32, itens 15 a 20; RIR/2018, arts. 318 e 319; Lei 12.973/2014"
+  },
+  {
+    "id": "AUD-35",
+    "area": "Folha e Encargos",
+    "title": "Salário-maternidade com INSS patronal indevido",
+    "scenario": "O INSS patronal de 20% (R$ 1.400,00) foi calculado sobre o salário-maternidade de R$ 7.000,00, onerando a empresa indevidamente.",
+    "options": [
+      "Estornar o INSS patronal sobre o salário-maternidade — a contribuição patronal não incide",
+      "Manter porque salário-maternidade é remuneração",
+      "Compensar na GPS do mês seguinte sem ajustar o lançamento"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "INSS a Recolher [PC]", "amount": 1400.00 },
+      { "side": "C", "account": "Despesa com INSS Patronal [DES]", "amount": 1400.00 }
+    ],
+    "explanation": "Conforme Parecer PGFN/ME/SEI 18.361/2020, a contribuição patronal não incide sobre o salário-maternidade. Apenas o INSS da segurada (desconto) incide. O salário-maternidade é ressarcido via dedução na DCTFWeb.",
+    "basis": "Parecer PGFN/ME/SEI 18.361/2020; Lei 8.212/1991, art. 28, § 2º"
+  },
+  {
+    "id": "AUD-36",
+    "area": "Folha e Encargos",
+    "title": "Primeiros 15 dias de afastamento com INSS patronal",
+    "scenario": "Empregado afastado por doença. Os primeiros 15 dias pagos pela empresa (R$ 2.500,00) tiveram INSS patronal calculado normalmente (R$ 500,00).",
+    "options": [
+      "Estornar o INSS patronal sobre os 15 primeiros dias — não incide desde novembro/2020",
+      "Manter porque a empresa pagou os 15 dias",
+      "Lançar como Despesa Financeira"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "INSS a Recolher [PC]", "amount": 500.00 },
+      { "side": "C", "account": "Despesa com INSS Patronal [DES]", "amount": 500.00 }
+    ],
+    "explanation": "Desde a competência 11/2020 (Parecer PGFN/ME/SEI 16.120/2020), a contribuição patronal não incide sobre os primeiros 15 dias de afastamento por incapacidade temporária, desde que concedido o benefício previdenciário.",
+    "basis": "Parecer PGFN/ME/SEI 16.120/2020; IN RFB 2.110/2022"
+  },
+  {
+    "id": "AUD-37",
+    "area": "Comércio e Estoque",
+    "title": "Estoque contado abaixo do registrado sem ajuste",
+    "scenario": "O inventário físico apurou estoque de R$ 180.000,00, mas o saldo contábil é de R$ 195.000,00. A diferença de R$ 15.000,00 não foi ajustada.",
+    "options": [
+      "Ajustar o estoque contábil ao inventário, reconhecendo a perda no resultado",
+      "Manter o saldo contábil e investigar no próximo inventário",
+      "Lançar a diferença como Despesa Antecipada"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Perdas em Estoque / CMV [CUS]", "amount": 15000.00 },
+      { "side": "C", "account": "Estoque de Mercadorias [AC]", "amount": 15000.00 }
+    ],
+    "explanation": "Diferença entre inventário físico e contábil deve ser ajustada imediatamente. Manter saldo contábil superior ao real superestima o ativo e subestima o custo.",
+    "basis": "CPC 16 (R1), itens 28 a 33; ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-38",
+    "area": "Financeiro",
+    "title": "Aplicação financeira sem atualização pelo rendimento",
+    "scenario": "CDB de R$ 100.000,00 adquirido há 6 meses com taxa de 12% a.a. permanece registrado pelo valor original, sem reconhecer os rendimentos de R$ 5.830,00.",
+    "options": [
+      "Atualizar pelo rendimento pro rata, reconhecendo Receita Financeira e o IRRF sobre aplicação",
+      "Manter pelo custo até o resgate",
+      "Registrar o rendimento apenas quando receber o extrato anual"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Aplicações Financeiras — CDB [AC]", "amount": 5830.00 },
+      { "side": "C", "account": "Receita de Aplicações Financeiras [REC]", "amount": 5830.00 }
+    ],
+    "explanation": "Aplicações financeiras de renda fixa devem ser atualizadas pelo rendimento pro rata temporis a cada fechamento (regime de competência). O IRRF retido é registrado em conta de ativo.",
+    "basis": "CPC 48; CPC 00 (R2), regime de competência; NBC TG 26"
+  },
+  {
+    "id": "AUD-39",
+    "area": "Conciliação Bancária",
+    "title": "Cheque pré-datado compensado antes do prazo sem ajuste",
+    "scenario": "Cheque de R$ 7.500,00 com bom-para 30 dias foi compensado pelo banco na data de emissão. O saldo contábil de Bancos ficou negativo, mas nenhum ajuste foi feito.",
+    "options": [
+      "Reclassificar o saldo negativo de Bancos para Empréstimos Bancários (CP) [PC] no fechamento",
+      "Manter o saldo negativo de Bancos no Ativo",
+      "Lançar como Despesa Bancária"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Bancos Conta Movimento [AC]", "amount": 7500.00 },
+      { "side": "C", "account": "Empréstimos Bancários (CP) [PC]", "amount": 7500.00 }
+    ],
+    "explanation": "Saldo negativo em conta bancária configura financiamento (cheque especial/empréstimo) e deve ser reclassificado para o Passivo Circulante. Manter no ativo distorce a posição patrimonial.",
+    "basis": "NBC TG 26, item 72; CPC 03 (R2); ITG 2000 (R1)"
+  },
+  {
+    "id": "AUD-40",
+    "area": "Tributos — PIS/COFINS",
+    "title": "Crédito de PIS/COFINS sobre depreciação de bem já totalmente depreciado",
+    "scenario": "Máquina totalmente depreciada contabilmente continua gerando créditos de PIS (1,65%) e COFINS (7,6%) sobre a depreciação mensal que já é zero.",
+    "options": [
+      "Cessar os créditos — não há mais despesa de depreciação para fundamentar o crédito",
+      "Manter os créditos porque a máquina ainda está em uso",
+      "Recalcular os créditos sobre o valor original do bem"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa de PIS [DED]", "amount": 137.50 },
+      { "side": "D", "account": "Despesa de COFINS [DED]", "amount": 633.33 },
+      { "side": "C", "account": "PIS a Recuperar [AC]", "amount": 137.50 },
+      { "side": "C", "account": "COFINS a Recuperar [AC]", "amount": 633.33 }
+    ],
+    "explanation": "O crédito de PIS/COFINS sobre depreciação acompanha o encargo de depreciação contabilizado. Bem totalmente depreciado não gera mais encargo, logo não gera crédito.",
+    "basis": "Leis 10.637/2002 e 10.833/2003, art. 3º, VI; IN RFB 2.121/2022"
+  },
+  {
+    "id": "AUD-41",
+    "area": "Societário e PL",
+    "title": "Reserva legal não constituída sobre lucro do exercício",
+    "scenario": "A empresa apurou lucro líquido de R$ 200.000,00 mas não destinou 5% (R$ 10.000,00) para a Reserva Legal antes de distribuir dividendos.",
+    "options": [
+      "Constituir a Reserva Legal de 5% sobre o lucro líquido antes da distribuição de dividendos",
+      "Distribuir todo o lucro porque os sócios pediram",
+      "Constituir a reserva apenas quando o capital social aumentar"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Lucros Acumulados [PL]", "amount": 10000.00 },
+      { "side": "C", "account": "Reserva Legal [PL]", "amount": 10000.00 }
+    ],
+    "explanation": "A Reserva Legal é obrigatória: 5% do lucro líquido do exercício, limitada a 20% do capital social. Só pode deixar de ser constituída quando atingir o limite ou quando Reserva Legal + Reserva de Capital excederem 30% do capital.",
+    "basis": "Lei 6.404/1976, art. 193"
+  },
+  {
+    "id": "AUD-42",
+    "area": "Comércio e Estoque",
+    "title": "Estoque avaliado acima do valor realizável líquido",
+    "scenario": "Lote de mercadorias com custo de R$ 50.000,00 tem preço de venda estimado de R$ 42.000,00 (após despesas de venda). Nenhum ajuste ao valor realizável líquido foi feito.",
+    "options": [
+      "Constituir ajuste ao valor realizável líquido de R$ 8.000,00 (redução ao VRL)",
+      "Manter pelo custo porque o preço pode subir",
+      "Reclassificar como Imobilizado"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Ajuste ao Valor Realizável de Estoques [CUS]", "amount": 8000.00 },
+      { "side": "C", "account": "(-) Ajuste ao VRL — Estoques [AC]", "amount": 8000.00 }
+    ],
+    "explanation": "O CPC 16 exige que os estoques sejam mensurados pelo menor entre o custo e o valor realizável líquido. Se o VRL for menor, a perda deve ser reconhecida imediatamente.",
+    "basis": "CPC 16 (R1), itens 9 e 28 a 33"
+  },
+  {
+    "id": "AUD-43",
+    "area": "Financeiro",
+    "title": "Juros de empréstimo de longo prazo sem reclassificação para curto prazo",
+    "scenario": "Empréstimo de R$ 600.000,00 com vencimento em 36 meses. Após 24 meses, as 12 parcelas restantes (R$ 200.000,00) continuam classificadas no Passivo Não Circulante.",
+    "options": [
+      "Reclassificar as parcelas dos próximos 12 meses para o Passivo Circulante",
+      "Manter no Não Circulante até o vencimento final do contrato",
+      "Transferir tudo para Despesa Antecipada"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Empréstimos Bancários (LP) [PNC]", "amount": 200000.00 },
+      { "side": "C", "account": "Empréstimos Bancários (CP) [PC]", "amount": 200000.00 }
+    ],
+    "explanation": "Parcelas com vencimento nos próximos 12 meses devem ser reclassificadas do Passivo Não Circulante para o Passivo Circulante a cada fechamento. A não reclassificação subestima as obrigações de curto prazo.",
+    "basis": "NBC TG 26, itens 60 a 76; CPC 26 (R1)"
+  },
+  {
+    "id": "AUD-44",
+    "area": "Folha e Encargos",
+    "title": "Contribuição sindical patronal em despesa operacional genérica",
+    "scenario": "A contribuição sindical patronal de R$ 4.800,00 foi lançada em Despesas Administrativas Gerais em vez de Despesas com Pessoal/Encargos.",
+    "options": [
+      "Reclassificar para Despesa com Encargos Sociais e Trabalhistas (rubrica de pessoal)",
+      "Manter em Despesas Administrativas porque é paga ao sindicato",
+      "Lançar como Despesa Tributária"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Despesa com Encargos Sociais [DES]", "amount": 4800.00 },
+      { "side": "C", "account": "Despesas Administrativas Gerais [DES]", "amount": 4800.00 }
+    ],
+    "explanation": "A contribuição sindical patronal é encargo vinculado à relação de trabalho e deve ser classificada junto às demais despesas com pessoal para correta apresentação na DRE e análise gerencial.",
+    "basis": "CLT arts. 578 e 580; NBC TG 26; CPC 26 (R1)"
+  },
+  {
+    "id": "AUD-45",
+    "area": "Receitas",
+    "title": "Permuta de imóveis sem reconhecimento pelo valor justo",
+    "scenario": "Dois imóveis foram permutados: o da empresa custou R$ 150.000,00 e tem valor justo de R$ 220.000,00. O imóvel recebido tem valor justo de R$ 220.000,00. A operação foi registrada pelo custo original sem reconhecer ganho.",
+    "options": [
+      "Registrar pelo valor justo, reconhecendo ganho de R$ 70.000,00",
+      "Manter pelo custo porque não houve entrada de dinheiro",
+      "Registrar pelo valor justo apenas quando vender o imóvel recebido"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Imóveis [ANC]", "amount": 220000.00 },
+      { "side": "C", "account": "Imóveis [ANC]", "amount": 150000.00 },
+      { "side": "C", "account": "Ganho na Permuta de Imóveis [REC]", "amount": 70000.00 }
+    ],
+    "explanation": "Quando a permuta envolve ativos com substância comercial e valores justos mensuráveis, o CPC 27 e a ICPC 10 exigem registro pelo valor justo e reconhecimento de ganho ou perda.",
+    "basis": "CPC 27, itens 24 a 26; ICPC 10"
+  },
+  {
+    "id": "AUD-46",
+    "area": "Imobilizado",
+    "title": "Teste de impairment não realizado em ativo com indicação de perda",
+    "scenario": "Máquina com valor contábil de R$ 180.000,00 opera em linha de produto descontinuada. O valor recuperável estimado é R$ 120.000,00. Nenhum teste de recuperabilidade foi aplicado.",
+    "options": [
+      "Reconhecer perda por impairment de R$ 60.000,00, ajustando o valor do ativo",
+      "Manter o valor contábil porque a máquina está em bom estado",
+      "Transferir a máquina para Estoque"
+    ],
+    "correct": 0,
+    "remedy_entries": [
+      { "side": "D", "account": "Perda por Desvalorização de Ativo [DES]", "amount": 60000.00 },
+      { "side": "C", "account": "(-) Perda por Impairment — Máquinas [ANC]", "amount": 60000.00 }
+    ],
+    "explanation": "O CPC 01 exige teste de recuperabilidade sempre que houver indicação de que o valor contábil pode não ser recuperável. A perda deve ser reconhecida imediatamente no resultado.",
+    "basis": "CPC 01 (R1), itens 8 a 17 e 59 a 64"
+  }
+]
