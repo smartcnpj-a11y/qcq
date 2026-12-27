@@ -90,6 +90,23 @@
       50% { filter: brightness(1.4); }
       100% { filter: brightness(1); }
     }
+    #bpDrawerBackdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #bpDrawerBackdrop.open { opacity: 1; pointer-events: auto; }
+    #bpDrawerPanel {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+      width: 340px; max-width: 85vw;
+      background: #0f172a; border-left: 1px solid #334155;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      display: flex; flex-direction: column;
+    }
+    #bpDrawerPanel.open { transform: translateX(0); }
     .snap-success {
       animation: snapPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       border-color: #10b981 !important;
@@ -205,75 +222,6 @@
         <div id="feedbackBox" class="mt-3 hidden rounded-xl p-3 text-sm"></div>
       </section>
 
-      <!-- Live Balance + DRE -->
-      <section id="liveBalance" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-2">Balanço Patrimonial</h3>
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <div class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Ativo</div>
-                <div id="bp-AC" class="flex items-center gap-2 mb-1">
-                  <span class="text-[10px] text-slate-400 w-7 shrink-0">AC</span>
-                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-sky-500/70" style="width:0%" title="Ativo Circulante"></div></div>
-                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-                </div>
-                <div id="bp-ANC" class="flex items-center gap-2">
-                  <span class="text-[10px] text-slate-400 w-7 shrink-0">ANC</span>
-                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-sky-600/70" style="width:0%" title="Ativo Não Circulante"></div></div>
-                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-                </div>
-              </div>
-              <div>
-                <div class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Passivo + PL</div>
-                <div id="bp-PC" class="flex items-center gap-2 mb-1">
-                  <span class="text-[10px] text-slate-400 w-7 shrink-0">PC</span>
-                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-amber-500/70" style="width:0%" title="Passivo Circulante"></div></div>
-                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-                </div>
-                <div id="bp-PNC" class="flex items-center gap-2 mb-1">
-                  <span class="text-[10px] text-slate-400 w-7 shrink-0">PNC</span>
-                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-amber-600/70" style="width:0%" title="Passivo Não Circulante"></div></div>
-                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-                </div>
-                <div id="bp-PL" class="flex items-center gap-2">
-                  <span class="text-[10px] text-slate-400 w-7 shrink-0">PL</span>
-                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-emerald-500/70" style="width:0%" title="Patrimônio Líquido"></div></div>
-                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-                </div>
-              </div>
-            </div>
-            <div id="bpEquilibrium" class="text-[10px] text-center mt-2 text-slate-500">Ativo = Passivo + PL → <span class="font-semibold text-slate-400">equilibrado</span></div>
-          </div>
-          <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-2">DRE (Resultado)</h3>
-            <div id="dre-REC" class="flex items-center gap-2 mb-1">
-              <span class="text-[10px] text-slate-400 w-7 shrink-0">REC</span>
-              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-emerald-400/70" style="width:0%" title="Receitas"></div></div>
-              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-            </div>
-            <div id="dre-DED" class="flex items-center gap-2 mb-1">
-              <span class="text-[10px] text-slate-400 w-7 shrink-0">DED</span>
-              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-400/70" style="width:0%" title="Deduções"></div></div>
-              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-            </div>
-            <div id="dre-CUS" class="flex items-center gap-2 mb-1">
-              <span class="text-[10px] text-slate-400 w-7 shrink-0">CUS</span>
-              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-500/70" style="width:0%" title="Custos"></div></div>
-              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-            </div>
-            <div id="dre-DES" class="flex items-center gap-2 mb-1">
-              <span class="text-[10px] text-slate-400 w-7 shrink-0">DES</span>
-              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-600/70" style="width:0%" title="Despesas"></div></div>
-              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
-            </div>
-            <div class="border-t border-slate-700 mt-2 pt-2">
-              <div id="dreResult" class="text-xs font-semibold text-slate-300 text-center">Resultado: R$ 0,00</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Banco de Peças</h3>
@@ -289,6 +237,96 @@
       </section>
     </main>
   </div>
+
+  <!-- BP/DRE Drawer -->
+  <div id="bpDrawerBackdrop" onclick="closeBpDrawer()"></div>
+  <div id="bpDrawerPanel">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-700 shrink-0">
+      <h3 class="text-sm font-bold text-purple-300">Balanço & DRE</h3>
+      <button onclick="closeBpDrawer()" class="text-slate-400 hover:text-white text-lg leading-none px-2">✕</button>
+    </div>
+    <div class="p-4 flex-1 overflow-y-auto space-y-4">
+      <div>
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-2">Balanço Patrimonial</h4>
+        <div class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Ativo</div>
+        <div id="bp-AC" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">AC</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-sky-500/70" style="width:0%" title="Ativo Circulante"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="bp-ANC" class="flex items-center gap-2 mb-3">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">ANC</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-sky-600/70" style="width:0%" title="Ativo Não Circulante"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Passivo + PL</div>
+        <div id="bp-PC" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">PC</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-amber-500/70" style="width:0%" title="Passivo Circulante"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="bp-PNC" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">PNC</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-amber-600/70" style="width:0%" title="Passivo Não Circulante"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="bp-PL" class="flex items-center gap-2">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">PL</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-emerald-500/70" style="width:0%" title="Patrimônio Líquido"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="bpEquilibrium" class="text-[10px] text-center mt-2 text-slate-500">Ativo = Passivo + PL → <span class="font-semibold text-slate-400">equilibrado</span></div>
+      </div>
+      <div class="border-t border-slate-700 pt-3">
+        <h4 class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-2">DRE (Resultado)</h4>
+        <div id="dre-REC" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">REC</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-emerald-400/70" style="width:0%" title="Receitas"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="dre-DED" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">DED</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-400/70" style="width:0%" title="Deduções"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="dre-CUS" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">CUS</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-500/70" style="width:0%" title="Custos"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div id="dre-DES" class="flex items-center gap-2 mb-1">
+          <span class="text-[10px] text-slate-400 w-7 shrink-0">DES</span>
+          <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-600/70" style="width:0%" title="Despesas"></div></div>
+          <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+        </div>
+        <div class="border-t border-slate-700 mt-2 pt-2">
+          <div id="dreResult" class="text-xs font-semibold text-slate-300 text-center">Resultado: R$ 0,00</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BP/DRE floating button -->
+  <button id="bpDrawerBtn" onclick="toggleBpDrawer()" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 w-12 h-12 sm:w-11 sm:h-11 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-900/40 border border-purple-400/30 transition flex items-center justify-center">
+    BP
+  </button>
+
+  <script>
+    function openBpDrawer() {
+      document.getElementById('bpDrawerBackdrop').classList.add('open');
+      document.getElementById('bpDrawerPanel').classList.add('open');
+    }
+    function closeBpDrawer() {
+      document.getElementById('bpDrawerBackdrop').classList.remove('open');
+      document.getElementById('bpDrawerPanel').classList.remove('open');
+    }
+    function toggleBpDrawer() {
+      const panel = document.getElementById('bpDrawerPanel');
+      if (panel.classList.contains('open')) closeBpDrawer();
+      else openBpDrawer();
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBpDrawer(); });
+  </script>
 
   <script>
     const TAX_TRIGGERS = {
