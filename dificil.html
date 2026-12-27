@@ -68,6 +68,20 @@
       border-color: #a78bfa;
       background: rgba(167, 139, 250, 0.12);
     }
+    .live-bar {
+      height: 22px;
+      border-radius: 6px;
+      transition: width 0.35s ease;
+      min-width: 2px;
+    }
+    .live-bar-pulse {
+      animation: barPulse 0.4s ease;
+    }
+    @keyframes barPulse {
+      0% { filter: brightness(1); }
+      50% { filter: brightness(1.4); }
+      100% { filter: brightness(1); }
+    }
     .snap-success {
       animation: snapPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       border-color: #10b981 !important;
@@ -174,6 +188,75 @@
 
         <div id="hintBox" class="mt-3 hidden rounded-xl p-3 text-sm bg-purple-950/60 border border-purple-700/40 text-purple-200 space-y-1"></div>
         <div id="feedbackBox" class="mt-3 hidden rounded-xl p-3 text-sm"></div>
+      </section>
+
+      <!-- Live Balance + DRE -->
+      <section id="liveBalance" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-2">Balanço Patrimonial</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Ativo</div>
+                <div id="bp-AC" class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] text-slate-400 w-7 shrink-0">AC</span>
+                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-sky-500/70" style="width:0%" title="Ativo Circulante"></div></div>
+                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+                </div>
+                <div id="bp-ANC" class="flex items-center gap-2">
+                  <span class="text-[10px] text-slate-400 w-7 shrink-0">ANC</span>
+                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-sky-600/70" style="width:0%" title="Ativo Não Circulante"></div></div>
+                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-[10px] font-semibold text-slate-500 uppercase mb-1">Passivo + PL</div>
+                <div id="bp-PC" class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] text-slate-400 w-7 shrink-0">PC</span>
+                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-amber-500/70" style="width:0%" title="Passivo Circulante"></div></div>
+                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+                </div>
+                <div id="bp-PNC" class="flex items-center gap-2 mb-1">
+                  <span class="text-[10px] text-slate-400 w-7 shrink-0">PNC</span>
+                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-amber-600/70" style="width:0%" title="Passivo Não Circulante"></div></div>
+                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+                </div>
+                <div id="bp-PL" class="flex items-center gap-2">
+                  <span class="text-[10px] text-slate-400 w-7 shrink-0">PL</span>
+                  <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-emerald-500/70" style="width:0%" title="Patrimônio Líquido"></div></div>
+                  <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+                </div>
+              </div>
+            </div>
+            <div id="bpEquilibrium" class="text-[10px] text-center mt-2 text-slate-500">Ativo = Passivo + PL → <span class="font-semibold text-slate-400">equilibrado</span></div>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-purple-400 mb-2">DRE (Resultado)</h3>
+            <div id="dre-REC" class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] text-slate-400 w-7 shrink-0">REC</span>
+              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-emerald-400/70" style="width:0%" title="Receitas"></div></div>
+              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+            </div>
+            <div id="dre-DED" class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] text-slate-400 w-7 shrink-0">DED</span>
+              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-400/70" style="width:0%" title="Deduções"></div></div>
+              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+            </div>
+            <div id="dre-CUS" class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] text-slate-400 w-7 shrink-0">CUS</span>
+              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-500/70" style="width:0%" title="Custos"></div></div>
+              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+            </div>
+            <div id="dre-DES" class="flex items-center gap-2 mb-1">
+              <span class="text-[10px] text-slate-400 w-7 shrink-0">DES</span>
+              <div class="flex-1 bg-slate-800 rounded-md h-[22px] overflow-hidden"><div class="live-bar bg-rose-600/70" style="width:0%" title="Despesas"></div></div>
+              <span class="text-[10px] text-slate-400 w-20 text-right font-mono">R$ 0</span>
+            </div>
+            <div class="border-t border-slate-700 mt-2 pt-2">
+              <div id="dreResult" class="text-xs font-semibold text-slate-300 text-center">Resultado: R$ 0,00</div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
@@ -514,6 +597,62 @@
       document.querySelectorAll('#debitSlots .puzzle-piece').forEach(p => dSum += Number(p.dataset.amount || 0));
       document.querySelectorAll('#creditSlots .puzzle-piece').forEach(p => cSum += Number(p.dataset.amount || 0));
       document.getElementById('balanceStatus').textContent = `D: ${fmtBRL(dSum)} | C: ${fmtBRL(cSum)}`;
+      updateLiveBalance();
+    }
+
+    let prevLiveGroups = {};
+    function updateLiveBalance() {
+      const groups = { AC:0, ANC:0, PC:0, PNC:0, PL:0, REC:0, DED:0, CUS:0, DES:0 };
+      document.querySelectorAll('#debitSlots .puzzle-piece, #creditSlots .puzzle-piece').forEach(p => {
+        const match = (p.dataset.account || '').match(/\[([^\]]+)\]/);
+        if (!match) return;
+        const tag = match[1].split('/')[0].trim();
+        const sign = p.dataset.side === 'D' ? 1 : -1;
+        if (tag in groups) groups[tag] += sign * Number(p.dataset.amount || 0);
+      });
+
+      const allVals = Object.values(groups).map(Math.abs);
+      const maxVal = Math.max(...allVals, 1);
+
+      const bpTags = ['AC','ANC','PC','PNC','PL'];
+      const dreTags = ['REC','DED','CUS','DES'];
+
+      [...bpTags, ...dreTags].forEach(tag => {
+        const el = document.getElementById(bpTags.includes(tag) ? `bp-${tag}` : `dre-${tag}`);
+        if (!el) return;
+        const bar = el.querySelector('.live-bar');
+        const valSpan = el.querySelector('span:last-child');
+        const v = groups[tag];
+        const pct = Math.min(Math.abs(v) / maxVal * 100, 100);
+        bar.style.width = pct + '%';
+        const sign = v > 0 ? '+' : v < 0 ? '' : '';
+        valSpan.textContent = v === 0 ? 'R$ 0' : `${sign}${fmtBRL(v)}`;
+        valSpan.className = `text-[10px] w-20 text-right font-mono ${v > 0 ? 'text-emerald-400' : v < 0 ? 'text-rose-400' : 'text-slate-400'}`;
+
+        if (prevLiveGroups[tag] !== undefined && prevLiveGroups[tag] !== v) {
+          bar.classList.remove('live-bar-pulse');
+          void bar.offsetWidth;
+          bar.classList.add('live-bar-pulse');
+        }
+      });
+
+      const ativo = groups.AC + groups.ANC;
+      const passivoPL = groups.PC + groups.PNC + groups.PL;
+      const eq = document.getElementById('bpEquilibrium');
+      const diff = ativo - passivoPL;
+      if (Math.abs(diff) < 0.01) {
+        eq.innerHTML = `A ${fmtBRL(ativo)} = P+PL ${fmtBRL(passivoPL)} → <span class="font-semibold text-emerald-400">equilibrado</span>`;
+      } else {
+        eq.innerHTML = `A ${fmtBRL(ativo)} ≠ P+PL ${fmtBRL(passivoPL)} → <span class="font-semibold text-amber-400">diferença ${fmtBRL(diff)}</span>`;
+      }
+
+      const dreResult = groups.REC - groups.DED - groups.CUS - groups.DES;
+      const dreEl = document.getElementById('dreResult');
+      const dreSign = dreResult > 0 ? 'text-emerald-400' : dreResult < 0 ? 'text-rose-400' : 'text-slate-300';
+      dreEl.className = `text-xs font-semibold text-center ${dreSign}`;
+      dreEl.textContent = `Resultado: ${dreResult >= 0 ? '+' : ''}${fmtBRL(dreResult)}`;
+
+      prevLiveGroups = { ...groups };
     }
 
     function checkAnswer() {
