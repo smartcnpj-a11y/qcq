@@ -96,17 +96,15 @@
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer select-none">
           <input id="autoAdvanceToggle" type="checkbox" checked class="rounded accent-emerald-500" />
-          <span>Auto-avançar ao acertar</span>
+          <span>Auto-avançar</span>
         </label>
 
-        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium cursor-pointer transition">
-          <span>Importar .md</span>
-          <input id="mdFileInput" type="file" accept=".md,.txt" class="hidden" />
-        </label>
-
-        <button id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
-          Exportar JSON
-        </button>
+        <div id="advanceSpeedGroup" class="inline-flex items-center gap-1">
+          <button data-adv="0" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">2s</button>
+          <button data-adv="1" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">4s</button>
+          <button data-adv="2" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">6s</button>
+          <button data-adv="3" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">Manual</button>
+        </div>
 
         <button id="resetProgressBtn" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-800/60 transition">
           Resetar
@@ -192,7 +190,14 @@
 
   <script>
     const STORAGE_KEY = 'quebra_cabeca_contabil_v2';
-    const AUTO_ADVANCE_MS = 1100;
+    const AUTO_ADVANCE_OPTIONS = [
+      { label: '2s', ms: 2000 },
+      { label: '4s', ms: 4000 },
+      { label: '6s', ms: 6000 },
+      { label: 'Manual', ms: 0 }
+    ];
+    const DEFAULT_ADVANCE_IDX = 1;
+    let autoAdvanceMs = AUTO_ADVANCE_OPTIONS[DEFAULT_ADVANCE_IDX].ms;
     let autoAdvanceTimer = null;
     let selectedPieceId = null;
 
@@ -231,7 +236,8 @@
       currentIndex: 0,
       solved: {},
       search: '',
-      autoAdvance: true
+      autoAdvance: true,
+      advanceIdx: DEFAULT_ADVANCE_IDX
     };
 
     function loadSavedState() {
@@ -241,6 +247,10 @@
         const parsed = JSON.parse(raw);
         if (parsed.solved) state.solved = parsed.solved;
         if (typeof parsed.autoAdvance === 'boolean') state.autoAdvance = parsed.autoAdvance;
+        if (typeof parsed.advanceIdx !== undefined && AUTO_ADVANCE_OPTIONS[parsed.advanceIdx]) {
+          state.advanceIdx = parsed.advanceIdx;
+          autoAdvanceMs = AUTO_ADVANCE_OPTIONS[state.advanceIdx].ms;
+        }
         if (typeof parsed.currentIndex === 'number') state.currentIndex = parsed.currentIndex;
       } catch (_) {}
     }
@@ -250,6 +260,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           solved: state.solved,
           autoAdvance: state.autoAdvance,
+          advanceIdx: state.advanceIdx,
           currentIndex: state.currentIndex
         }));
       } catch (_) {}
@@ -267,6 +278,7 @@
       cancelAutoAdvance();
       const toggle = document.getElementById('autoAdvanceToggle');
       if (!toggle || !toggle.checked) return;
+      if (autoAdvanceMs <= 0) return;
 
       const badge = document.getElementById('autoAdvanceBadge');
       badge.classList.remove('hidden');
@@ -275,7 +287,7 @@
         autoAdvanceTimer = null;
         badge.classList.add('hidden');
         goToNext();
-      }, AUTO_ADVANCE_MS);
+      }, autoAdvanceMs);
     }
 
     function fmtBRL(v) {
@@ -543,6 +555,7 @@
       state.autoAdvance = e.target.checked;
       if (!state.autoAdvance) cancelAutoAdvance();
       saveState();
+      updateAdvanceBtns();
     });
     document.getElementById('autoAdvanceBadge').addEventListener('click', cancelAutoAdvance);
     document.getElementById('noteSection').addEventListener('click', cancelAutoAdvance);
@@ -550,6 +563,32 @@
     document.getElementById('nextBtn').addEventListener('click', goToNext);
     document.getElementById('prevBtn').addEventListener('click', goToPrev);
     document.getElementById('clearSlotsBtn').addEventListener('click', () => { cancelAutoAdvance(); renderPuzzle(); });
+
+    function updateAdvanceBtns() {
+      const enabled = state.autoAdvance;
+      document.querySelectorAll('.adv-btn').forEach(btn => {
+        const idx = parseInt(btn.dataset.adv);
+        const active = idx === state.advanceIdx;
+        btn.classList.toggle('bg-emerald-600', active);
+        btn.classList.toggle('border-emerald-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-slate-800', !active);
+        btn.classList.toggle('border-slate-700', !active);
+        btn.style.opacity = enabled ? '1' : '0.4';
+        btn.style.pointerEvents = enabled ? 'auto' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.adv-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.adv);
+        state.advanceIdx = idx;
+        autoAdvanceMs = AUTO_ADVANCE_OPTIONS[idx].ms;
+        cancelAutoAdvance();
+        saveState();
+        updateAdvanceBtns();
+      });
+    });
     document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderSidebar(); });
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       cancelAutoAdvance();
@@ -557,31 +596,11 @@
       saveState();
       renderAll();
     });
-    document.getElementById('exportJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state.items, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'lancamentos.json';
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-    document.getElementById('mdFileInput').addEventListener('change', async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      const parsed = parseMarkdown(text);
-      if (parsed.length) {
-        cancelAutoAdvance();
-        state.items = parsed;
-        state.currentIndex = 0;
-        renderAll();
-      }
-    });
 
     async function init() {
       loadSavedState();
       document.getElementById('autoAdvanceToggle').checked = state.autoAdvance;
+      updateAdvanceBtns();
       try {
         const res = await fetch('./lancamentos.json', { cache: 'no-store' });
         if (res.ok) {
