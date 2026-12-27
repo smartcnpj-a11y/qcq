@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quebra-Cabeça Contábil — Modo Difícil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+    }
+    body {
+      background: radial-gradient(circle at top, #2d1333 0%, var(--bg) 60%);
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    .puzzle-piece {
+      position: relative;
+      border-radius: 14px;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      cursor: grab;
+      user-select: none;
+    }
+    .puzzle-piece:hover {
+      transform: translateY(-2px);
+      border-color: #a78bfa;
+      box-shadow: 0 12px 24px rgba(167, 139, 250, 0.18);
+    }
+    .puzzle-piece:active { cursor: grabbing; }
+    .puzzle-piece::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+    }
+    .puzzle-piece::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+    }
+    .puzzle-slot {
+      min-height: 84px;
+      border: 2px dashed rgba(100, 116, 139, 0.55);
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.55);
+      transition: all 0.18s ease;
+    }
+    .puzzle-slot.drag-over {
+      border-color: #a78bfa;
+      background: rgba(167, 139, 250, 0.12);
+    }
+    .snap-success {
+      animation: snapPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    @keyframes snapPop {
+      0% { transform: scale(0.96); }
+      55% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+    .hint-reveal {
+      animation: hintFade 0.4s ease;
+    }
+    @keyframes hintFade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 border-b border-purple-900/60 bg-slate-950/90 backdrop-blur px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/20 text-purple-300 font-bold border border-purple-400/30">🔥</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Quebra-Cabeça Contábil <span class="text-purple-400">· Difícil</span></h1>
+          <p id="statusSubtitle" class="text-xs text-slate-400">Carregando base de lançamentos...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-sky-900/60 hover:bg-sky-800/60 text-sky-200 border border-sky-700/60 transition">← Modo Fácil</a>
+
+        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer select-none">
+          <input id="autoAdvanceToggle" type="checkbox" checked class="rounded accent-purple-500" />
+          <span>Auto-avançar</span>
+        </label>
+
+        <div id="advanceSpeedGroup" class="inline-flex items-center gap-1">
+          <button data-adv="0" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-purple-500 transition">2s</button>
+          <button data-adv="1" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-purple-500 transition">4s</button>
+          <button data-adv="2" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-purple-500 transition">6s</button>
+          <button data-adv="3" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-purple-500 transition">Manual</button>
+        </div>
+
+        <button id="resetProgressBtn" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-800/60 transition">
+          Resetar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+    <aside class="lg:col-span-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2 h-fit lg:sticky lg:top-20">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Áreas</span>
+        <span id="globalProgress" class="text-xs text-purple-400 font-semibold">0/0</span>
+      </div>
+      <input id="searchInput" type="search" placeholder="Buscar código, título ou conta..."
+        class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-purple-500" />
+      <nav id="areaList" class="flex flex-col gap-1 max-h-[65vh] overflow-y-auto pr-1"></nav>
+    </aside>
+
+    <main class="lg:col-span-9 flex flex-col gap-4">
+      <section id="puzzleCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-purple-300 font-medium">
+              <span id="itemCode">1.01</span>
+              <span>•</span>
+              <span id="itemArea">Societário e patrimônio líquido</span>
+            </div>
+            <h2 id="itemTitle" class="text-xl font-bold mt-1">Carregando...</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="autoAdvanceBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-300 border border-purple-500/30">
+              Avançando... (clique para pausar)
+            </span>
+            <button id="prevBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">← Anterior</button>
+            <button id="nextBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Próximo →</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Débitos (D)</h3>
+            <div id="debitSlots" class="flex flex-col gap-2"></div>
+          </div>
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Créditos (C)</h3>
+            <div id="creditSlots" class="flex flex-col gap-2"></div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+          <div id="balanceStatus" class="text-sm font-medium text-slate-300">D: R$ 0,00 | C: R$ 0,00</div>
+          <div class="flex items-center gap-2">
+            <button id="hintBtn" class="px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800/60 text-purple-200 border border-purple-700/50 text-xs font-medium">💡 Dica <span id="hintCount" class="text-purple-400">(3)</span></button>
+            <button id="clearSlotsBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">Limpar peças</button>
+            <button id="checkBtn" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white">Conferir encaixe</button>
+          </div>
+        </div>
+
+        <div id="hintBox" class="mt-3 hidden rounded-xl p-3 text-sm bg-purple-950/60 border border-purple-700/40 text-purple-200 space-y-1"></div>
+        <div id="feedbackBox" class="mt-3 hidden rounded-xl p-3 text-sm"></div>
+      </section>
+
+      <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Banco de Peças</h3>
+          <span class="text-xs text-slate-500">Sem cores nem valores — descubra o lado e o encaixe certo</span>
+        </div>
+        <div id="pieceBank" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <section id="noteSection" class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 text-xs text-slate-300 space-y-1">
+        <div class="font-semibold text-slate-200">Base normativa & observação</div>
+        <p id="itemNote" class="text-slate-400"></p>
+        <p id="itemBasis" class="text-purple-300/90"></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'quebra_cabeca_contabil_dificil_v1';
+    const AUTO_ADVANCE_OPTIONS = [
+      { label: '2s', ms: 2000 },
+      { label: '4s', ms: 4000 },
+      { label: '6s', ms: 6000 },
+      { label: 'Manual', ms: 0 }
+    ];
+    const DEFAULT_ADVANCE_IDX = 1;
+    let autoAdvanceMs = AUTO_ADVANCE_OPTIONS[DEFAULT_ADVANCE_IDX].ms;
+    let autoAdvanceTimer = null;
+    let selectedPieceId = null;
+    let hintLevel = 0;
+    const MAX_HINTS = 3;
+
+    const FALLBACK_DATA = [
+      {
+        areaNum: 1,
+        area: '1. Societário e patrimônio líquido',
+        code: '1.01',
+        title: 'Subscrição do capital (contrato registrado)',
+        note: 'Registro inicial do compromisso de integralização pelos sócios.',
+        basis: 'CC art. 1.052 e 1.055; Lei 6.404/1976 art. 182',
+        entries: [
+          { side: 'D', account: '(-) Capital Social a Integralizar [PL]', amount: 100000 },
+          { side: 'C', account: 'Capital Social Subscrito [PL]', amount: 100000 }
+        ]
+      },
+      {
+        areaNum: 2,
+        area: '2. Comércio',
+        code: '2.03',
+        title: 'Compra para revenda: Lucro Real',
+        note: 'Base do crédito de PIS/COFINS sem o ICMS destacado.',
+        basis: 'Leis 10.637/2002 e 10.833/2003; Lei 14.592/2023; STJ Tema 1364',
+        entries: [
+          { side: 'D', account: 'Estoque de Mercadorias [AC]', amount: 7441.5 },
+          { side: 'D', account: 'ICMS a Recuperar [AC]', amount: 1800 },
+          { side: 'D', account: 'PIS a Recuperar [AC]', amount: 135.3 },
+          { side: 'D', account: 'COFINS a Recuperar [AC]', amount: 623.2 },
+          { side: 'C', account: 'Fornecedores [PC]', amount: 10000 }
+        ]
+      }
+    ];
+
+    let state = {
+      items: FALLBACK_DATA,
+      currentIndex: 0,
+      solved: {},
+      search: '',
+      autoAdvance: true,
+      advanceIdx: DEFAULT_ADVANCE_IDX
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.solved) state.solved = parsed.solved;
+        if (typeof parsed.autoAdvance === 'boolean') state.autoAdvance = parsed.autoAdvance;
+        if (typeof parsed.advanceIdx !== undefined && AUTO_ADVANCE_OPTIONS[parsed.advanceIdx]) {
+          state.advanceIdx = parsed.advanceIdx;
+          autoAdvanceMs = AUTO_ADVANCE_OPTIONS[state.advanceIdx].ms;
+        }
+        if (typeof parsed.currentIndex === 'number') state.currentIndex = parsed.currentIndex;
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          solved: state.solved,
+          autoAdvance: state.autoAdvance,
+          advanceIdx: state.advanceIdx,
+          currentIndex: state.currentIndex
+        }));
+      } catch (_) {}
+    }
+
+    function cancelAutoAdvance() {
+      if (autoAdvanceTimer) {
+        clearTimeout(autoAdvanceTimer);
+        autoAdvanceTimer = null;
+      }
+      document.getElementById('autoAdvanceBadge').classList.add('hidden');
+    }
+
+    function scheduleNextPuzzle() {
+      cancelAutoAdvance();
+      const toggle = document.getElementById('autoAdvanceToggle');
+      if (!toggle || !toggle.checked) return;
+      if (autoAdvanceMs <= 0) return;
+
+      const badge = document.getElementById('autoAdvanceBadge');
+      badge.classList.remove('hidden');
+
+      autoAdvanceTimer = setTimeout(() => {
+        autoAdvanceTimer = null;
+        badge.classList.add('hidden');
+        goToNext();
+      }, autoAdvanceMs);
+    }
+
+    function fmtBRL(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      if (!q) return state.items;
+      return state.items.filter(it =>
+        it.code.toLowerCase().includes(q) ||
+        it.title.toLowerCase().includes(q) ||
+        it.area.toLowerCase().includes(q) ||
+        it.entries.some(e => e.account.toLowerCase().includes(q))
+      );
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('areaList');
+      const areas = new Map();
+      state.items.forEach((it, idx) => {
+        if (!areas.has(it.area)) areas.set(it.area, { area: it.area, firstIdx: idx, total: 0, solved: 0 });
+        const entry = areas.get(it.area);
+        entry.total += 1;
+        if (state.solved[it.code]) entry.solved += 1;
+      });
+
+      const currentArea = state.items[state.currentIndex]?.area;
+      list.innerHTML = '';
+      for (const a of areas.values()) {
+        const btn = document.createElement('button');
+        const active = a.area === currentArea;
+        btn.className = `w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition ${
+          active ? 'bg-purple-500/20 text-purple-200 border border-purple-500/40' : 'hover:bg-slate-800/80 text-slate-300'
+        }`;
+        btn.innerHTML = `<span class="truncate">${a.area}</span><span class="shrink-0 text-[11px] font-semibold text-purple-400">${a.solved}/${a.total}</span>`;
+        btn.onclick = () => {
+          cancelAutoAdvance();
+          state.currentIndex = a.firstIdx;
+          saveState();
+          renderAll();
+        };
+        list.appendChild(btn);
+      }
+
+      const totalSolved = Object.keys(state.solved).length;
+      document.getElementById('globalProgress').textContent = `${totalSolved}/${state.items.length}`;
+    }
+
+    function resetHints() {
+      hintLevel = 0;
+      document.getElementById('hintBox').classList.add('hidden');
+      document.getElementById('hintBox').innerHTML = '';
+      document.getElementById('hintCount').textContent = `(${MAX_HINTS})`;
+    }
+
+    function showHint() {
+      const item = state.items[state.currentIndex];
+      if (!item || hintLevel >= MAX_HINTS) return;
+
+      hintLevel++;
+      const box = document.getElementById('hintBox');
+      box.classList.remove('hidden');
+
+      const debits = item.entries.filter(e => e.side === 'D');
+      const credits = item.entries.filter(e => e.side === 'C');
+      const totalD = debits.reduce((s, e) => s + e.amount, 0);
+      const totalC = credits.reduce((s, e) => s + e.amount, 0);
+
+      let html = '';
+
+      if (hintLevel >= 1) {
+        html += `<div class="hint-reveal"><strong>Dica 1:</strong> São ${debits.length} débito(s) e ${credits.length} crédito(s). Total D = ${fmtBRL(totalD)}.</div>`;
+      }
+      if (hintLevel >= 2) {
+        const accounts = item.entries.map(e => `<span class="${e.side === 'D' ? 'text-emerald-300' : 'text-amber-300'}">${e.account} → ${e.side}</span>`);
+        html += `<div class="hint-reveal mt-1"><strong>Dica 2 — Lado de cada conta:</strong><br>${accounts.join('<br>')}</div>`;
+      }
+      if (hintLevel >= 3) {
+        const vals = item.entries.map(e => `<span class="${e.side === 'D' ? 'text-emerald-300' : 'text-amber-300'}">${e.side} ${e.account}: ${fmtBRL(e.amount)}</span>`);
+        html += `<div class="hint-reveal mt-1"><strong>Dica 3 — Valores:</strong><br>${vals.join('<br>')}</div>`;
+      }
+
+      box.innerHTML = html;
+      const remaining = MAX_HINTS - hintLevel;
+      document.getElementById('hintCount').textContent = remaining > 0 ? `(${remaining})` : '(0)';
+    }
+
+    function renderPuzzle() {
+      resetHints();
+      const filtered = getFilteredItems();
+      const item = filtered.includes(state.items[state.currentIndex])
+        ? state.items[state.currentIndex]
+        : (filtered[0] || state.items[0]);
+
+      if (!item) return;
+      state.currentIndex = state.items.indexOf(item);
+
+      document.getElementById('itemCode').textContent = item.code;
+      document.getElementById('itemArea').textContent = item.area;
+      document.getElementById('itemTitle').textContent = item.title;
+      document.getElementById('itemNote').textContent = item.note || 'Sem observação adicional.';
+      document.getElementById('itemBasis').textContent = item.basis || '';
+      document.getElementById('feedbackBox').classList.add('hidden');
+      document.getElementById('puzzleCard').classList.remove('snap-success');
+
+      const debits = item.entries.filter(e => e.side === 'D');
+      const credits = item.entries.filter(e => e.side === 'C');
+
+      const debitSlots = document.getElementById('debitSlots');
+      const creditSlots = document.getElementById('creditSlots');
+      debitSlots.innerHTML = '';
+      creditSlots.innerHTML = '';
+
+      const pieces = item.entries.map((e, i) => ({ ...e, id: `p_${item.code}_${i}` }))
+        .sort(() => Math.random() - 0.5);
+
+      const bank = document.getElementById('pieceBank');
+      bank.innerHTML = '';
+
+      function makeSlot(side, expected, slotIdx) {
+        const slot = document.createElement('div');
+        slot.className = 'puzzle-slot p-3 flex flex-col justify-center';
+        slot.dataset.side = side;
+        slot.dataset.expectedAmount = expected.amount;
+        slot.innerHTML = `<span class="text-xs text-slate-600">Encaixe ${slotIdx + 1}</span>`;
+
+        slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+        slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('drag-over');
+          const pid = e.dataTransfer.getData('text/plain');
+          placePieceInSlot(pid, slot);
+        });
+        slot.addEventListener('click', () => {
+          if (selectedPieceId) {
+            placePieceInSlot(selectedPieceId, slot);
+            selectedPieceId = null;
+          }
+        });
+        return slot;
+      }
+
+      debits.forEach((d, i) => debitSlots.appendChild(makeSlot('D', d, i)));
+      credits.forEach((c, i) => creditSlots.appendChild(makeSlot('C', c, i)));
+
+      pieces.forEach(p => {
+        const card = document.createElement('div');
+        card.id = p.id;
+        card.draggable = true;
+        card.dataset.side = p.side;
+        card.dataset.amount = p.amount;
+        card.dataset.account = p.account;
+        card.className = 'puzzle-piece px-5 py-3 flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <span class="text-xs font-medium text-slate-100">${p.account}</span>
+          <span class="text-xs font-bold shrink-0 text-slate-500">?</span>
+        `;
+        card.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', p.id));
+        card.addEventListener('click', () => {
+          document.querySelectorAll('.puzzle-piece').forEach(el => el.classList.remove('ring-2', 'ring-purple-400'));
+          card.classList.add('ring-2', 'ring-purple-400');
+          selectedPieceId = p.id;
+        });
+        bank.appendChild(card);
+      });
+
+      updateTotals();
+    }
+
+    function placePieceInSlot(pid, slot) {
+      const piece = document.getElementById(pid);
+      if (!piece) return;
+      const existing = slot.querySelector('.puzzle-piece');
+      if (existing) document.getElementById('pieceBank').appendChild(existing);
+      slot.innerHTML = '';
+      slot.appendChild(piece);
+      updateTotals();
+    }
+
+    function updateTotals() {
+      let dSum = 0, cSum = 0;
+      document.querySelectorAll('#debitSlots .puzzle-piece').forEach(p => dSum += Number(p.dataset.amount || 0));
+      document.querySelectorAll('#creditSlots .puzzle-piece').forEach(p => cSum += Number(p.dataset.amount || 0));
+      document.getElementById('balanceStatus').textContent = `D: ${fmtBRL(dSum)} | C: ${fmtBRL(cSum)}`;
+    }
+
+    function checkAnswer() {
+      const item = state.items[state.currentIndex];
+      const debitSlots = [...document.querySelectorAll('#debitSlots .puzzle-slot')];
+      const creditSlots = [...document.querySelectorAll('#creditSlots .puzzle-slot')];
+
+      const allPlaced = [...debitSlots, ...creditSlots].every(s => s.querySelector('.puzzle-piece'));
+      const feedback = document.getElementById('feedbackBox');
+      feedback.classList.remove('hidden');
+
+      if (!allPlaced) {
+        feedback.className = 'mt-3 rounded-xl p-3 text-sm bg-amber-950/60 border border-amber-700/60 text-amber-200';
+        feedback.textContent = 'Preencha todos os encaixes de Débito e Crédito antes de conferir.';
+        return;
+      }
+
+      const dOk = debitSlots.every(s => {
+        const p = s.querySelector('.puzzle-piece');
+        return p.dataset.side === 'D' && Math.abs(Number(p.dataset.amount) - Number(s.dataset.expectedAmount)) < 0.02;
+      });
+      const cOk = creditSlots.every(s => {
+        const p = s.querySelector('.puzzle-piece');
+        return p.dataset.side === 'C' && Math.abs(Number(p.dataset.amount) - Number(s.dataset.expectedAmount)) < 0.02;
+      });
+
+      if (dOk && cOk) {
+        state.solved[item.code] = true;
+        saveState();
+        renderSidebar();
+        document.getElementById('puzzleCard').classList.add('snap-success');
+        feedback.className = 'mt-3 rounded-xl p-3 text-sm bg-emerald-950/60 border border-emerald-700/60 text-emerald-200';
+        feedback.textContent = `Encaixe perfeito em ${item.code}! Partidas dobradas conferidas.`;
+        scheduleNextPuzzle();
+      } else {
+        feedback.className = 'mt-3 rounded-xl p-3 text-sm bg-rose-950/60 border border-rose-700/60 text-rose-200';
+        feedback.textContent = 'Há peça no lado errado ou valor divergente. Revise D e C.';
+      }
+    }
+
+    function goToNext() {
+      cancelAutoAdvance();
+      state.currentIndex = (state.currentIndex + 1) % state.items.length;
+      saveState();
+      renderAll();
+    }
+
+    function goToPrev() {
+      cancelAutoAdvance();
+      state.currentIndex = (state.currentIndex - 1 + state.items.length) % state.items.length;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderSidebar();
+      renderPuzzle();
+      document.getElementById('statusSubtitle').textContent = `${state.items.length} operações · Modo Difícil`;
+    }
+
+    document.getElementById('autoAdvanceToggle').addEventListener('change', e => {
+      state.autoAdvance = e.target.checked;
+      if (!state.autoAdvance) cancelAutoAdvance();
+      saveState();
+      updateAdvanceBtns();
+    });
+    document.getElementById('autoAdvanceBadge').addEventListener('click', cancelAutoAdvance);
+    document.getElementById('noteSection').addEventListener('click', cancelAutoAdvance);
+    document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+    document.getElementById('nextBtn').addEventListener('click', goToNext);
+    document.getElementById('prevBtn').addEventListener('click', goToPrev);
+    document.getElementById('clearSlotsBtn').addEventListener('click', () => { cancelAutoAdvance(); renderPuzzle(); });
+    document.getElementById('hintBtn').addEventListener('click', showHint);
+
+    function updateAdvanceBtns() {
+      const enabled = state.autoAdvance;
+      document.querySelectorAll('.adv-btn').forEach(btn => {
+        const idx = parseInt(btn.dataset.adv);
+        const active = idx === state.advanceIdx;
+        btn.classList.toggle('bg-purple-600', active);
+        btn.classList.toggle('border-purple-500', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-slate-800', !active);
+        btn.classList.toggle('border-slate-700', !active);
+        btn.style.opacity = enabled ? '1' : '0.4';
+        btn.style.pointerEvents = enabled ? 'auto' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.adv-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.dataset.adv);
+        state.advanceIdx = idx;
+        autoAdvanceMs = AUTO_ADVANCE_OPTIONS[idx].ms;
+        cancelAutoAdvance();
+        saveState();
+        updateAdvanceBtns();
+      });
+    });
+    document.getElementById('searchInput').addEventListener('input', e => { state.search = e.target.value; renderSidebar(); });
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      cancelAutoAdvance();
+      state.solved = {};
+      saveState();
+      renderAll();
+    });
+
+    async function init() {
+      loadSavedState();
+      document.getElementById('autoAdvanceToggle').checked = state.autoAdvance;
+      updateAdvanceBtns();
+      try {
+        const res = await fetch('./lancamentos.json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length) state.items = data;
+        }
+      } catch (_) {}
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
