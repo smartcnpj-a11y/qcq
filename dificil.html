@@ -192,6 +192,40 @@
   </div>
 
   <script>
+    const TAX_TRIGGERS = {
+      '1.07': 'IRRF 10% acima de R$ 50 mil/mês (Lei 15.270/2025) · Conferir ata',
+      '1.38': 'DARF 1841 sobre total pago no mês · Segregar lucros até 2025',
+      '1.44': 'IRRF 17,5% (LC 224/2025) · Reverter na DRE se passar por despesa',
+      '1.48': 'IOF mútuo + risco de requalificação como distribuição/pró-labore',
+      '2.03': 'Base PIS/COFINS sem ICMS (Tema 1364) · Conferir NCM/cClassTrib',
+      '2.20': 'Competência no PGDAS (OT CFC 04/2026) · Não confundir com extrato',
+      '6.08': 'Transitória até confirmação do sócio · Evitar presumir antecipação',
+      '9.07': 'DCTFWeb + FGTS Digital · Validar anexo do Simples Nacional',
+      '9.32': 'Baixar provisão existente antes de lançar diferença em despesa',
+      '10.01': 'Ano de teste 2026 (OT CFC 01/2026) · Manter política documentada',
+      '10.04': 'Regime regular 2027: IBS/CBS por fora da receita bruta'
+    };
+
+    function computeImpactXRay(item) {
+      const groups = { AC: 0, ANC: 0, PC: 0, PNC: 0, PL: 0, REC: 0, DED: 0, CUS: 0, DES: 0, ARE: 0, TRANS: 0, COMP: 0 };
+      for (const e of item.entries || []) {
+        const match = e.account.match(/\[([^\]]+)\]/);
+        if (!match) continue;
+        const tag = match[1].split('/')[0].trim();
+        const sign = e.side === 'D' ? 1 : -1;
+        if (tag in groups) groups[tag] += sign * Number(e.amount || 0);
+      }
+      const fmtDir = (v) => (Math.abs(v) < 0.01 ? '=' : v > 0 ? '↑' : '↓');
+      const bp = ['AC','ANC','PC','PNC','PL'].map(g => `${g} ${fmtDir(groups[g])}`).filter(s => !s.endsWith('=')).join(' · ') || 'Sem variação líquida';
+      const dreDelta = groups.REC - groups.DED - groups.CUS - groups.DES;
+      const dre = Math.abs(dreDelta) < 0.01 ? 'DRE: sem efeito líquido' : `DRE: ${dreDelta > 0 ? 'lucro/resultado ↑' : 'resultado ↓'}`;
+      const trigger = TAX_TRIGGERS[item.code]
+        || (groups.TRANS !== 0 ? 'Zerar conta transitória antes do fechamento' : null)
+        || (groups.COMP !== 0 ? 'Controle extracontábil (não entra no BP/DRE)' : null)
+        || 'Conferir documento hábil e competência (ITG 2000)';
+      return { bp, dre, trigger };
+    }
+
     const STORAGE_KEY = 'quebra_cabeca_contabil_dificil_v1';
     const AUTO_ADVANCE_OPTIONS = [
       { label: '2s', ms: 2000 },
@@ -510,8 +544,13 @@
         saveState();
         renderSidebar();
         document.getElementById('puzzleCard').classList.add('snap-success');
-        feedback.className = 'mt-3 rounded-xl p-3 text-sm bg-emerald-950/60 border border-emerald-700/60 text-emerald-200';
-        feedback.textContent = `Encaixe perfeito em ${item.code}! Partidas dobradas conferidas.`;
+        feedback.className = 'mt-3 rounded-xl p-3 text-sm bg-emerald-950/60 border border-emerald-700/60 text-emerald-200 cursor-pointer';
+        const xray = computeImpactXRay(item);
+        feedback.innerHTML = `
+          <div class="font-semibold">Encaixe perfeito em ${item.code}! Partidas dobradas conferidas.</div>
+          <div class="mt-1.5 text-xs text-emerald-100/90"><strong>Raio-X:</strong> BP (${xray.bp}) · ${xray.dre}</div>
+          <div class="text-xs text-amber-200/90"><strong>Gatilho:</strong> ${xray.trigger}</div>
+        `;
         scheduleNextPuzzle();
       } else {
         feedback.className = 'mt-3 rounded-xl p-3 text-sm bg-rose-950/60 border border-rose-700/60 text-rose-200';
@@ -546,6 +585,7 @@
       updateAdvanceBtns();
     });
     document.getElementById('autoAdvanceBadge').addEventListener('click', cancelAutoAdvance);
+    document.getElementById('feedbackBox').addEventListener('click', cancelAutoAdvance);
     document.getElementById('noteSection').addEventListener('click', cancelAutoAdvance);
     document.getElementById('checkBtn').addEventListener('click', checkAnswer);
     document.getElementById('nextBtn').addEventListener('click', goToNext);
