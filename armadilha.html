@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quebra-Cabeça Contábil — Modo Armadilha</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+    }
+    body {
+      background: radial-gradient(circle at top, #2b1a0e 0%, var(--bg) 60%);
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    .option-btn {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .option-btn:hover:not(.answered) {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.08);
+      transform: translateY(-1px);
+    }
+    .option-correct {
+      border-color: #10b981 !important;
+      background: rgba(16, 185, 129, 0.15) !important;
+    }
+    .option-wrong {
+      border-color: #ef4444 !important;
+      background: rgba(239, 68, 68, 0.1) !important;
+    }
+    .option-dimmed {
+      opacity: 0.5;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.35s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300 font-bold border border-amber-400/30">⚠️</span>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">Modo Armadilha — Auditoria</h1>
+          <p id="statusSubtitle" class="text-xs text-slate-400">Carregando cenários...</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-sky-900/60 hover:bg-sky-800/60 text-sky-200 border border-sky-700/60 transition">← Fácil</a>
+        <a href="dificil.html" class="px-3 py-1.5 rounded-lg bg-purple-900/60 hover:bg-purple-800/60 text-purple-200 border border-purple-700/60 transition">🔥 Difícil</a>
+        <button id="resetBtn" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-800/60 transition">Resetar</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-5xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+    <!-- Sidebar -->
+    <aside class="lg:col-span-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2 h-fit lg:sticky lg:top-20">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cenários</span>
+        <span id="globalProgress" class="text-xs text-amber-400 font-semibold">0/0</span>
+      </div>
+      <input id="searchInput" type="search" placeholder="Buscar área, título..."
+        class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500" />
+      <nav id="scenarioList" class="flex flex-col gap-1 max-h-[65vh] overflow-y-auto pr-1"></nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="lg:col-span-9 flex flex-col gap-4">
+      <!-- Scenario Card -->
+      <section id="scenarioCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 fade-in">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs text-amber-300 font-medium">
+              <span id="scenarioId">AUD-01</span>
+              <span>•</span>
+              <span id="scenarioArea">Área</span>
+            </div>
+            <h2 id="scenarioTitle" class="text-xl font-bold mt-1">Carregando...</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="prevBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">← Anterior</button>
+            <button id="nextBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Próximo →</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 mb-4">
+          <p id="scenarioText" class="text-sm text-slate-200 leading-relaxed"></p>
+        </div>
+
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-3">Qual a providência correta?</h3>
+        <div id="optionsContainer" class="flex flex-col gap-2"></div>
+
+        <!-- Feedback -->
+        <div id="feedbackBox" class="hidden mt-4 rounded-xl p-4 text-sm fade-in"></div>
+
+        <!-- Remedy entries -->
+        <div id="remedySection" class="hidden mt-4 bg-emerald-950/30 border border-emerald-800/40 rounded-xl p-4 fade-in">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-2">Lançamento de Correção</h3>
+          <div id="remedyEntries" class="space-y-1 text-sm"></div>
+        </div>
+
+        <!-- Raio-X -->
+        <div id="xraySection" class="hidden mt-4 bg-sky-950/30 border border-sky-800/40 rounded-xl p-4 fade-in">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-sky-400 mb-2">Raio-X do Impacto</h3>
+          <div id="xrayContent" class="text-sm space-y-1"></div>
+        </div>
+
+        <!-- Basis -->
+        <div id="basisSection" class="hidden mt-4 bg-slate-900/60 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 fade-in">
+          <span class="font-semibold text-slate-200">Base normativa:</span>
+          <span id="basisText" class="text-sky-300/90 ml-1"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'quebra_cabeca_armadilha_v1';
+    let scenarios = [];
+    let state = { currentIndex: 0, answered: {}, search: '' };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.answered) state.answered = saved.answered;
+          if (saved.currentIndex !== undefined) state.currentIndex = saved.currentIndex;
+        }
+      } catch {}
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        currentIndex: state.currentIndex,
+        answered: state.answered
+      }));
+    }
+
+    function computeImpactXRay(item) {
+      const groups = { AC: 0, ANC: 0, PC: 0, PNC: 0, PL: 0, REC: 0, DED: 0, CUS: 0, DES: 0 };
+      for (const e of item.remedy_entries || []) {
+        const match = e.account.match(/\[([^\]]+)\]/);
+        if (!match) continue;
+        const tag = match[1].split('/')[0].trim();
+        const sign = e.side === 'D' ? 1 : -1;
+        if (tag in groups) groups[tag] += sign * Number(e.amount || 0);
+      }
+      const fmtDir = (v) => (Math.abs(v) < 0.01 ? '=' : v > 0 ? '↑' : '↓');
+      const bp = ['AC','ANC','PC','PNC','PL'].map(g => `${g} ${fmtDir(groups[g])}`).filter(s => !s.endsWith('=')).join(' · ') || 'Sem variação líquida';
+      const dreDelta = groups.REC - groups.DED - groups.CUS - groups.DES;
+      const dre = Math.abs(dreDelta) < 0.01 ? 'DRE: sem efeito líquido' : `DRE: ${dreDelta > 0 ? 'lucro/resultado ↑' : 'resultado ↓'}`;
+      return { bp, dre };
+    }
+
+    function filtered() {
+      if (!state.search) return scenarios;
+      const q = state.search.toLowerCase();
+      return scenarios.filter(s =>
+        s.id.toLowerCase().includes(q) ||
+        s.area.toLowerCase().includes(q) ||
+        s.title.toLowerCase().includes(q) ||
+        s.scenario.toLowerCase().includes(q)
+      );
+    }
+
+    function renderSidebar() {
+      const list = document.getElementById('scenarioList');
+      const items = filtered();
+      const answeredCount = Object.keys(state.answered).length;
+      const correctCount = Object.values(state.answered).filter(a => a.correct).length;
+      document.getElementById('globalProgress').textContent = `${correctCount}✓ ${answeredCount}/${scenarios.length}`;
+
+      list.innerHTML = items.map((s, i) => {
+        const realIdx = scenarios.indexOf(s);
+        const ans = state.answered[s.id];
+        const icon = ans ? (ans.correct ? '✅' : '❌') : '⚠️';
+        const active = realIdx === state.currentIndex;
+        return `<button onclick="goTo(${realIdx})"
+          class="text-left px-3 py-2 rounded-xl text-xs transition
+            ${active ? 'bg-amber-900/40 border border-amber-600/50 text-amber-100' : 'hover:bg-slate-800 border border-transparent text-slate-300'}">
+          <span class="mr-1">${icon}</span>
+          <span class="font-mono text-slate-500">${s.id}</span>
+          <span class="ml-1">${s.title}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderScenario() {
+      const items = filtered();
+      if (!items.length) return;
+      const idx = state.currentIndex;
+      if (idx < 0 || idx >= scenarios.length) return;
+      const s = scenarios[idx];
+      const ans = state.answered[s.id];
+
+      document.getElementById('scenarioId').textContent = s.id;
+      document.getElementById('scenarioArea').textContent = s.area;
+      document.getElementById('scenarioTitle').textContent = s.title;
+      document.getElementById('scenarioText').textContent = s.scenario;
+
+      const container = document.getElementById('optionsContainer');
+      container.innerHTML = s.options.map((opt, i) => {
+        let cls = 'option-btn border border-slate-700 rounded-xl px-4 py-3 text-sm';
+        if (ans) {
+          cls += ' answered pointer-events-none';
+          if (i === s.correct) cls += ' option-correct';
+          else if (i === ans.chosen) cls += ' option-wrong';
+          else cls += ' option-dimmed';
+        }
+        const letter = String.fromCharCode(65 + i);
+        return `<button class="${cls}" onclick="choose(${i})">
+          <span class="font-bold text-amber-400 mr-2">${letter}.</span>${opt}
+        </button>`;
+      }).join('');
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const remedySection = document.getElementById('remedySection');
+      const xraySection = document.getElementById('xraySection');
+      const basisSection = document.getElementById('basisSection');
+
+      if (ans) {
+        feedbackBox.classList.remove('hidden');
+        if (ans.correct) {
+          feedbackBox.className = 'mt-4 rounded-xl p-4 text-sm fade-in bg-emerald-950/40 border border-emerald-700/40 text-emerald-200';
+          feedbackBox.innerHTML = `<strong>✅ Correto!</strong> ${s.explanation}`;
+        } else {
+          feedbackBox.className = 'mt-4 rounded-xl p-4 text-sm fade-in bg-rose-950/40 border border-rose-700/40 text-rose-200';
+          feedbackBox.innerHTML = `<strong>❌ Incorreto.</strong> ${s.explanation}`;
+        }
+
+        remedySection.classList.remove('hidden');
+        const entries = document.getElementById('remedyEntries');
+        entries.innerHTML = s.remedy_entries.map(e => {
+          const color = e.side === 'D' ? 'text-emerald-400' : 'text-amber-400';
+          const val = Number(e.amount).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+          return `<div class="flex items-center gap-2">
+            <span class="font-bold ${color} w-6">${e.side}</span>
+            <span class="flex-1">${e.account}</span>
+            <span class="font-mono">${val}</span>
+          </div>`;
+        }).join('');
+
+        const xray = computeImpactXRay(s);
+        xraySection.classList.remove('hidden');
+        document.getElementById('xrayContent').innerHTML = `
+          <div><span class="text-sky-300 font-semibold">Balanço:</span> ${xray.bp}</div>
+          <div><span class="text-sky-300 font-semibold">${xray.dre}</span></div>
+        `;
+
+        basisSection.classList.remove('hidden');
+        document.getElementById('basisText').textContent = s.basis;
+      } else {
+        feedbackBox.classList.add('hidden');
+        remedySection.classList.add('hidden');
+        xraySection.classList.add('hidden');
+        basisSection.classList.add('hidden');
+      }
+
+      renderSidebar();
+      saveState();
+    }
+
+    function choose(optionIdx) {
+      const s = scenarios[state.currentIndex];
+      if (state.answered[s.id]) return;
+      state.answered[s.id] = { chosen: optionIdx, correct: optionIdx === s.correct };
+      renderScenario();
+    }
+
+    function goTo(idx) {
+      state.currentIndex = idx;
+      renderScenario();
+      document.getElementById('scenarioCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (state.currentIndex > 0) goTo(state.currentIndex - 1);
+    });
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (state.currentIndex < scenarios.length - 1) goTo(state.currentIndex + 1);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      renderSidebar();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Resetar todo o progresso do modo Armadilha?')) return;
+      state.answered = {};
+      state.currentIndex = 0;
+      saveState();
+      renderScenario();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+      if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+      if (e.key === '1' || e.key === 'a' || e.key === 'A') choose(0);
+      if (e.key === '2' || e.key === 'b' || e.key === 'B') choose(1);
+      if (e.key === '3' || e.key === 'c' || e.key === 'C') choose(2);
+    });
+
+    fetch('armadilha_auditoria.json')
+      .then(r => r.json())
+      .then(data => {
+        scenarios = data;
+        loadState();
+        if (state.currentIndex >= scenarios.length) state.currentIndex = 0;
+        document.getElementById('statusSubtitle').textContent = `${scenarios.length} cenários de auditoria · Modo Armadilha`;
+        renderScenario();
+      })
+      .catch(err => {
+        document.getElementById('statusSubtitle').textContent = 'Erro ao carregar cenários';
+        console.error(err);
+      });
+  </script>
+</body>
+</html>

@@ -24,6 +24,7 @@ Jogo interativo em HTML/JS para treinar lancamentos contabeis por partidas dobra
 |---|---|
 | **Facil** (`index.html`) | Pecas coloridas (verde = D, amarelo = C) com valores visiveis nos encaixes |
 | **Dificil** (`dificil.html`) | Pecas sem cor e sem valores — so o nome da conta. Sistema de 3 dicas progressivas |
+| **Armadilha** (`armadilha.html`) | Quiz de auditoria: 46 cenarios com erros contabeis comuns para identificar e corrigir |
 
 ## Estrutura de arquivos
 
@@ -31,7 +32,9 @@ Jogo interativo em HTML/JS para treinar lancamentos contabeis por partidas dobra
 |---|---|
 | `index.html` | Modo facil — interface do quebra-cabeca com persistencia local de progresso |
 | `dificil.html` | Modo dificil — sem cores, sem valores, com dicas |
-| `lancamentos.json` | Base estruturada consumida pelos dois modos |
+| `armadilha.html` | Modo armadilha — quiz de auditoria com cenarios de erros contabeis |
+| `armadilha_auditoria.json` | Base de 46 cenarios de auditoria (areas: imobilizado, folha, tributos, etc.) |
+| `lancamentos.json` | Base estruturada consumida pelos modos facil e dificil |
 | `md_to_json.py` | Conversor do Markdown para JSON com verificacao de equilibrio D = C |
 | `.nojekyll` | Evita processamento Jekyll no GitHub Pages |
 
@@ -41,6 +44,7 @@ Acesse diretamente pelo GitHub Pages:
 
 - **Facil:** https://smartcnpj-a11y.github.io/qcq/
 - **Dificil:** https://smartcnpj-a11y.github.io/qcq/dificil.html
+- **Armadilha:** https://smartcnpj-a11y.github.io/qcq/armadilha.html
 
 Ou clone e abra localmente:
 
