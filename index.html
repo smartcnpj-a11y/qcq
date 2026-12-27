@@ -34,6 +34,14 @@
       box-shadow: 0 12px 24px rgba(14, 165, 233, 0.18);
     }
     .puzzle-piece:active { cursor: grabbing; }
+    .puzzle-piece.touch-dragging {
+      position: fixed;
+      z-index: 999;
+      opacity: 0.9;
+      pointer-events: none;
+      transform: scale(1.05);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    }
     .puzzle-piece::before {
       content: "";
       position: absolute;
@@ -97,71 +105,78 @@
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Top Bar -->
-  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 font-bold border border-sky-400/30">🧩</span>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight">Quebra-Cabeça Contábil</h1>
-          <p id="statusSubtitle" class="text-xs text-slate-400">Carregando base de lançamentos...</p>
+  <header class="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur px-3 sm:px-4 py-2 sm:py-3">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-xl bg-sky-500/20 text-sky-300 font-bold border border-sky-400/30 shrink-0">🧩</span>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight truncate">Quebra-Cabeça Contábil</h1>
+          <p id="statusSubtitle" class="text-[10px] sm:text-xs text-slate-400 truncate">Carregando...</p>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer select-none">
-          <input id="autoAdvanceToggle" type="checkbox" checked class="rounded accent-emerald-500" />
-          <span>Auto-avançar</span>
-        </label>
-
-        <div id="advanceSpeedGroup" class="inline-flex items-center gap-1">
-          <button data-adv="0" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">2s</button>
-          <button data-adv="1" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">4s</button>
-          <button data-adv="2" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">6s</button>
-          <button data-adv="3" class="adv-btn px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">Manual</button>
-        </div>
-
-        <a href="dificil.html" class="px-3 py-1.5 rounded-lg bg-purple-900/60 hover:bg-purple-800/60 text-purple-200 border border-purple-700/60 transition font-medium">🔥 Difícil</a>
-        <a href="armadilha.html" class="px-3 py-1.5 rounded-lg bg-amber-900/60 hover:bg-amber-800/60 text-amber-200 border border-amber-700/60 transition font-medium">⚠️ Armadilha</a>
-
-        <button id="resetProgressBtn" class="px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-800/60 transition">
-          Resetar
-        </button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <a href="dificil.html" class="px-2 sm:px-3 py-1.5 rounded-lg bg-purple-900/60 text-purple-200 border border-purple-700/60 transition font-medium text-[10px] sm:text-xs">🔥 Difícil</a>
+        <a href="armadilha.html" class="px-2 sm:px-3 py-1.5 rounded-lg bg-amber-900/60 text-amber-200 border border-amber-700/60 transition font-medium text-[10px] sm:text-xs">⚠️ Armadilha</a>
+        <button id="headerMenuBtn" class="sm:hidden px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs">☰</button>
       </div>
+    </div>
+
+    <div id="headerMenu" class="hidden sm:flex flex-wrap items-center gap-2 text-xs mt-2 sm:mt-0 sm:max-w-7xl sm:mx-auto sm:pt-2">
+      <label class="inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 cursor-pointer select-none">
+        <input id="autoAdvanceToggle" type="checkbox" checked class="rounded accent-emerald-500" />
+        <span>Auto-avançar</span>
+      </label>
+
+      <div id="advanceSpeedGroup" class="inline-flex items-center gap-1">
+        <button data-adv="0" class="adv-btn px-2.5 py-2 sm:py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">2s</button>
+        <button data-adv="1" class="adv-btn px-2.5 py-2 sm:py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">4s</button>
+        <button data-adv="2" class="adv-btn px-2.5 py-2 sm:py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">6s</button>
+        <button data-adv="3" class="adv-btn px-2.5 py-2 sm:py-1 rounded-md bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">Manual</button>
+      </div>
+
+      <button id="resetProgressBtn" class="px-3 py-2 sm:py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/60 text-rose-200 border border-rose-800/60 transition">
+        Resetar
+      </button>
     </div>
   </header>
 
   <!-- Main Grid -->
-  <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+  <div class="max-w-7xl w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 p-3 sm:p-4">
     <!-- Sidebar Areas -->
     <aside class="lg:col-span-3 bg-slate-900/80 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2 h-fit lg:sticky lg:top-20">
       <div class="flex items-center justify-between px-1">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Áreas</span>
+        <button id="sidebarToggle" class="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-slate-400 lg:pointer-events-none">
+          <span class="lg:hidden text-slate-500">▶</span> Áreas
+        </button>
         <span id="globalProgress" class="text-xs text-emerald-400 font-semibold">0/0</span>
       </div>
-      <input id="searchInput" type="search" placeholder="Buscar código, título ou conta..."
-        class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500" />
-      <nav id="areaList" class="flex flex-col gap-1 max-h-[65vh] overflow-y-auto pr-1"></nav>
+      <div id="sidebarContent" class="hidden lg:block">
+        <input id="searchInput" type="search" placeholder="Buscar código, título ou conta..."
+          class="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-sky-500 mb-2" />
+        <nav id="areaList" class="flex flex-col gap-1 max-h-[50vh] lg:max-h-[65vh] overflow-y-auto pr-1"></nav>
+      </div>
     </aside>
 
     <!-- Workspace -->
     <main class="lg:col-span-9 flex flex-col gap-4">
       <!-- Puzzle Card -->
-      <section id="puzzleCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-5">
-        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
-          <div>
-            <div class="flex items-center gap-2 text-xs text-sky-300 font-medium">
+      <section id="puzzleCard" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-5">
+        <div class="flex flex-wrap items-start justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 text-[10px] sm:text-xs text-sky-300 font-medium">
               <span id="itemCode">1.01</span>
               <span>•</span>
-              <span id="itemArea">Societário e patrimônio líquido</span>
+              <span id="itemArea" class="truncate">Societário e patrimônio líquido</span>
             </div>
-            <h2 id="itemTitle" class="text-xl font-bold mt-1">Carregando...</h2>
+            <h2 id="itemTitle" class="text-base sm:text-xl font-bold mt-1">Carregando...</h2>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="autoAdvanceBadge" class="hidden text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Avançando... (clique para pausar)
+          <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <span id="autoAdvanceBadge" class="hidden text-[10px] sm:text-xs px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Avançando...
             </span>
-            <button id="prevBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">← Anterior</button>
-            <button id="nextBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs">Próximo →</button>
+            <button id="prevBtn" class="px-3 py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs min-h-[44px] sm:min-h-0">←</button>
+            <button id="nextBtn" class="px-3 py-2 sm:py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs min-h-[44px] sm:min-h-0">→</button>
           </div>
         </div>
 
@@ -176,11 +191,11 @@
           </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
-          <div id="balanceStatus" class="text-sm font-medium text-slate-300">D: R$ 0,00 | C: R$ 0,00</div>
+        <div class="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-t border-slate-800 pt-3 sm:pt-4">
+          <div id="balanceStatus" class="text-xs sm:text-sm font-medium text-slate-300">D: R$ 0,00 | C: R$ 0,00</div>
           <div class="flex items-center gap-2">
-            <button id="clearSlotsBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">Limpar peças</button>
-            <button id="checkBtn" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Conferir encaixe</button>
+            <button id="clearSlotsBtn" class="px-3 py-2.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium min-h-[44px] sm:min-h-0">Limpar</button>
+            <button id="checkBtn" class="px-4 py-2.5 sm:py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white min-h-[44px] sm:min-h-0">Conferir ✓</button>
           </div>
         </div>
 
@@ -581,10 +596,10 @@
         card.dataset.side = p.side;
         card.dataset.amount = p.amount;
         card.dataset.account = p.account;
-        card.className = 'puzzle-piece px-5 py-3 flex items-center justify-between gap-2';
+        card.className = 'puzzle-piece px-3 sm:px-5 py-3 sm:py-3 flex items-center justify-between gap-2 min-h-[48px] sm:min-h-0';
         card.innerHTML = `
-          <span class="text-xs font-medium text-slate-100">${p.account}</span>
-          <span class="text-xs font-bold shrink-0 ${p.side === 'D' ? 'text-emerald-300' : 'text-amber-300'}">${fmtBRL(p.amount)}</span>
+          <span class="text-[11px] sm:text-xs font-medium text-slate-100">${p.account}</span>
+          <span class="text-[11px] sm:text-xs font-bold shrink-0 ${p.side === 'D' ? 'text-emerald-300' : 'text-amber-300'}">${fmtBRL(p.amount)}</span>
         `;
         card.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', p.id));
         card.addEventListener('click', () => {
@@ -781,6 +796,96 @@
       saveState();
       renderAll();
     });
+
+    // Mobile: header menu toggle
+    document.getElementById('headerMenuBtn')?.addEventListener('click', () => {
+      const menu = document.getElementById('headerMenu');
+      menu.classList.toggle('hidden');
+    });
+
+    // Mobile: sidebar toggle
+    document.getElementById('sidebarToggle').addEventListener('click', () => {
+      const content = document.getElementById('sidebarContent');
+      const arrow = document.querySelector('#sidebarToggle span');
+      if (window.innerWidth >= 1024) return;
+      content.classList.toggle('hidden');
+      if (arrow) arrow.textContent = content.classList.contains('hidden') ? '▶' : '▼';
+    });
+
+    // Touch drag support for mobile
+    let touchDragPiece = null;
+    let touchDragClone = null;
+    let touchOffsetX = 0, touchOffsetY = 0;
+
+    document.addEventListener('touchstart', e => {
+      const piece = e.target.closest('.puzzle-piece');
+      if (!piece || piece.classList.contains('touch-dragging')) return;
+      const touch = e.touches[0];
+      const rect = piece.getBoundingClientRect();
+      touchOffsetX = touch.clientX - rect.left;
+      touchOffsetY = touch.clientY - rect.top;
+      touchDragPiece = piece;
+
+      touchDragClone = piece.cloneNode(true);
+      touchDragClone.classList.add('touch-dragging');
+      touchDragClone.style.width = rect.width + 'px';
+      touchDragClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+      touchDragClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+      document.body.appendChild(touchDragClone);
+
+      piece.style.opacity = '0.3';
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchmove', e => {
+      if (!touchDragClone) return;
+      const touch = e.touches[0];
+      touchDragClone.style.left = (touch.clientX - touchOffsetX) + 'px';
+      touchDragClone.style.top = (touch.clientY - touchOffsetY) + 'px';
+
+      document.querySelectorAll('.puzzle-slot').forEach(s => s.classList.remove('drag-over'));
+      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      const slot = el?.closest?.('.puzzle-slot');
+      if (slot) slot.classList.add('drag-over');
+      e.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchend', e => {
+      if (!touchDragClone || !touchDragPiece) {
+        touchDragClone?.remove();
+        touchDragClone = null;
+        touchDragPiece = null;
+        return;
+      }
+      const touch = e.changedTouches[0];
+      touchDragClone.remove();
+      touchDragClone = null;
+      touchDragPiece.style.opacity = '';
+
+      document.querySelectorAll('.puzzle-slot').forEach(s => s.classList.remove('drag-over'));
+      const el = document.elementFromPoint(touch.clientX, touch.clientY);
+      const slot = el?.closest?.('.puzzle-slot');
+      if (slot) {
+        placePieceInSlot(touchDragPiece.id, slot);
+      }
+      touchDragPiece = null;
+    });
+
+    // Swipe navigation on puzzle card
+    let swipeStartX = 0;
+    const puzzleCard = document.getElementById('puzzleCard');
+    puzzleCard.addEventListener('touchstart', e => {
+      if (e.target.closest('.puzzle-piece, .puzzle-slot')) return;
+      swipeStartX = e.touches[0].clientX;
+    }, { passive: true });
+    puzzleCard.addEventListener('touchend', e => {
+      if (e.target.closest('.puzzle-piece, .puzzle-slot')) return;
+      const diff = e.changedTouches[0].clientX - swipeStartX;
+      if (Math.abs(diff) > 60) {
+        if (diff > 0) goToPrev();
+        else goToNext();
+      }
+    }, { passive: true });
 
     async function init() {
       loadSavedState();
